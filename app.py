@@ -353,7 +353,7 @@ def format_mobile_paragraph_spacing(raw_body):
             continue
         is_special = (
             stripped in ("---", "===")
-            or stripped.startswith(("[제목", "#1.", "#2.", "#3.", "#4.", "#5.", "#6.", "1.", "2.", "3.", "4.", "💡", "✍️", "✅", "🎨", "👜", "🍽️", "[사진", "> ", "📍", "⏰", "🗓️"))
+            or stripped.startswith(("[제목", "#1.", "#2.", "#3.", "#4.", "#5.", "#6.", "1.", "2.", "3.", "4.", "💡", "✍️", "✅", "🎨", "👜", "🍽️", "[사진", "> ", "📍", "⏰", "🗓️", "📞"))
         )
         if is_special:
             processed_blocks.append(stripped)
@@ -367,14 +367,14 @@ def format_mobile_paragraph_spacing(raw_body):
             continue
         is_spec = (
             item in ("---", "===")
-            or item.startswith(("[제목", "#1.", "#2.", "#3.", "#4.", "#5.", "#6.", "1.", "2.", "3.", "4.", "💡", "✍️", "✅", "🎨", "👜", "🍽️", "[사진", "> ", "📍", "⏰", "🗓️"))
+            or item.startswith(("[제목", "#1.", "#2.", "#3.", "#4.", "#5.", "#6.", "1.", "2.", "3.", "4.", "💡", "✍️", "✅", "🎨", "👜", "🍽️", "[사진", "> ", "📍", "⏰", "🗓️", "📞"))
         )
         if (
             not is_spec
             and visible_len(item) <= 3
             and merged_lines
             and merged_lines[-1] != ""
-            and not merged_lines[-1].startswith(("[제목", "#", "💡", "✍️", "✅", "🍽️", "[사진", "> ", "---", "===", "📍", "⏰", "🗓️"))
+            and not merged_lines[-1].startswith(("[제목", "#", "💡", "✍️", "✅", "🍽️", "[사진", "> ", "---", "===", "📍", "⏰", "🗓️", "📞"))
         ):
             merged_lines[-1] = merged_lines[-1] + " " + item
         else:
@@ -982,8 +982,9 @@ def extract_blog_text_and_photos(raw_url):
     return page_title, body_res, saved_images_bytes, ai_thumbs
 
 def fetch_restaurant_info_via_gemini(store_name):
-    """탭 3 전용: 1차 Gemini 구글 실시간 검색(Grounding) → 2차 다음(Daum) 통합검색 장소카드 추출"""
-    preferred = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-pro", "gemini-3.5-flash"]
+    """탭 3 전용: 1차 Gemini 구글 실시간 검색 → 2차 카카오맵 직통 JSON 조회 → 3차 실패 시 원인 반환"""
+    err_logs = []
+    preferred = ["gemini-3.5-flash", "gemini-3.5-pro-preview", "gemini-2.5-pro", "gemini-3.5-flash-lite", "gemini-2.0-flash"]
     available_models = []
     try:
         for m in client.models.list():
@@ -992,16 +993,17 @@ def fetch_restaurant_info_via_gemini(store_name):
             if m_id and "gemini" in m_id and "embed" not in m_id and "imagen" not in m_id and "veo" not in m_id:
                 if not methods or "generateContent" in methods:
                     available_models.append(m_id)
-    except Exception:
-        pass
+    except Exception as e:
+        err_logs.append(f"모델목록: {str(e)[:60]}")
+
     ordered_models = [m for m in preferred if m in available_models] + [m for m in available_models if m not in preferred]
     if not ordered_models:
         ordered_models = preferred
 
-    # 1단계: Gemini Google Search Grounding (구글 실시간 검색 직접 호출)
+    # 1단계: Gemini Google Search Grounding (구글 실시간 검색)
     query_prompt = (
-        f"구글 검색을 사용해서 대한민국 식당 '{store_name}'의 실제 도로명 주소, 영업시간(브레이크타임·라스트오더 포함), 정기 휴무일, 전화번호를 찾아줘.\n"
-        f"마크다운 볼드(**)나 인사말 없이 정확히 아래 4줄 형식으로만 출력해:\n"
+        f"구글 검색을 통해 대한민국 식당 '{store_name}'의 도로명 주소, 영업시간(브레이크타임·라스트오더 포함), 정기 휴무일, 전화번호를 찾아줘.\n"
+        f"마크다운 볼드(**)나 인사말 없이 아래 4줄 형식으로만 출력해:\n"
         f"📍 주소: \n"
         f"⏰ 영업시간: \n"
         f"🗓️ 휴무일: \n"
@@ -1019,39 +1021,38 @@ def fetch_restaurant_info_via_gemini(store_name):
             )
             if resp and resp.text:
                 cleaned = resp.text.replace("**", "").strip()
-                if len(cleaned) > 20 and ("주소" in cleaned or "영업시간" in cleaned) and cleaned.count("확인 필요") < 3:
-                    return cleaned
-        except Exception:
+                if len(cleaned) > 20 and ("주소" in cleaned or "영업시간" in cleaned):
+                    return cleaned, ""
+        except Exception as e:
+            err_logs.append(f"[{m_name}] {str(e)[:70]}")
             continue
 
-    # 2단계: Grounding 미지원 시 다음(Daum) 통합검색 장소 카드 직접 수집 (r.jina.ai)
-    collected_text = ""
+    # 2단계: 카카오맵 검색 JSON 직통 조회 (미국 서버에서도 빠른 응답)
     try:
-        daum_u = f"https://search.daum.net/search?w=tot&q={urllib.parse.quote(store_name)}"
-        md_txt = fetch_via_jina_reader(daum_u)
-        if md_txt and len(md_txt.strip()) > 100:
-            collected_text = md_txt[:6000]
-    except Exception:
-        pass
+        kakao_u = f"https://search.map.kakao.com/mapsearch/map.daum?callback=jQuery&q={urllib.parse.quote(store_name)}&msFlag=A&sort=0"
+        req = urllib.request.Request(
+            kakao_u,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+                "Referer": "https://map.kakao.com/",
+            }
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            raw_txt = resp.read().decode("utf-8", errors="ignore")
+        json_m = re.search(r"jQuery\((.*)\)\s*;?\s*$", raw_txt, re.DOTALL)
+        if json_m:
+            data = json.loads(json_m.group(1))
+            places = data.get("place", [])
+            if places:
+                p = places[0]
+                addr = p.get("new_address") or p.get("address") or ""
+                tel = p.get("tel") or "정보 없음"
+                if addr:
+                    return f"📍 주소: {addr}\n⏰ 영업시간: 네이버/카카오맵 확인 필요\n🗓️ 휴무일: 네이버/카카오맵 확인 필요\n📞 전화번호: {tel}", ""
+    except Exception as e:
+        err_logs.append(f"[카카오맵] {str(e)[:70]}")
 
-    if not collected_text:
-        return ""
-
-    extract_prompt = (
-        f"아래는 '{store_name}'의 다음(Daum) 통합검색 결과입니다.\n"
-        f"장소 영역에서 실제 도로명 주소, 요일별 영업시간, 휴무일(매일 영업이면 '연중무휴'), 전화번호를 정확히 뽑아 아래 4줄 형식으로만 정리해 줘.\n"
-        f"마크다운 볼드(**)나 인사말은 절대 쓰지 마:\n\n"
-        f"📍 주소: \n"
-        f"⏰ 영업시간: \n"
-        f"🗓️ 휴무일: \n"
-        f"📞 전화번호: \n\n"
-        f"[검색 결과]\n{collected_text}"
-    )
-    try:
-        res_txt = generate_with_gemini([extract_prompt], "너는 검색 결과의 장소 카드에서 식당의 주소, 영업시간, 휴무일, 전화번호를 정확히 추출하는 도우미야.")
-        return res_txt.replace("**", "").strip()
-    except Exception:
-        return ""
+    return "", " / ".join(err_logs[:3])
 
 def generate_with_gemini(contents, sys_prompt):
     err_logs = []
@@ -1355,20 +1356,20 @@ with left_col:
                     st.warning("먼저 위에 '식당 상호명 & 지역'을 입력해 주세요!")
                 else:
                     with st.spinner(f"'{store_name_input.strip()}' 주소·영업시간·휴무일을 실시간 검색 중..."):
-                        found_meta = fetch_restaurant_info_via_gemini(store_name_input.strip())
+                        found_meta, meta_err = fetch_restaurant_info_via_gemini(store_name_input.strip())
                         if found_meta:
                             st.session_state["food_store_meta"] = found_meta
                             st.session_state["textarea_food_meta"] = found_meta
                             st.rerun()
                         else:
-                            st.warning("자동 조회에 실패했습니다. 아래 칸에 직접 입력하거나 바로 생성해 주세요.")
+                            st.warning(f"자동 조회에 실패했습니다. (원인: {meta_err or '검색 결과 없음'})")
 
         if "textarea_food_meta" not in st.session_state:
             st.session_state["textarea_food_meta"] = st.session_state.get("food_store_meta", "")
 
         store_meta_input = st.text_area(
             "매장 위치·영업시간·휴무일",
-            height=90,
+            height=95,
             label_visibility="collapsed",
             placeholder="위 [자동 불러오기] 버튼을 누르거나 비워두시면, 원고 생성 시 자동으로 검색해 본문에 넣어드립니다.",
             key="textarea_food_meta"
@@ -1390,10 +1391,9 @@ with left_col:
             else:
                 with st.spinner(f"매장 정보 확인 및 업로드된 사진 {len(uploaded_food_files)}장 보정 · 맛집 리뷰 작성 중..."):
                     try:
-                        # 매장 정보 칸이 비어 있으면 생성 직전에 자동으로 실시간 검색 수행
                         final_store_meta = store_meta_input.strip()
                         if not final_store_meta:
-                            auto_meta = fetch_restaurant_info_via_gemini(store_name_input.strip())
+                            auto_meta, _ = fetch_restaurant_info_via_gemini(store_name_input.strip())
                             if auto_meta:
                                 final_store_meta = auto_meta
                                 st.session_state["food_store_meta"] = auto_meta
