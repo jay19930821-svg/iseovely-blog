@@ -1022,7 +1022,6 @@ def fetch_restaurant_info_via_gemini(store_name):
                         with urllib.request.urlopen(d_req, timeout=10) as d_resp:
                             d_data = json.loads(d_resp.read().decode("utf-8", errors="ignore"))
 
-                        # panel3 응답에서 주소·전화·영업시간·휴무일 추출
                         biz_hours = d_data.get("business_hours", {})
                         for period in biz_hours.get("period_list", []) or biz_hours.get("real_time_info", {}).get("period_list", []):
                             for t_item in period.get("time_list", []):
@@ -1043,7 +1042,6 @@ def fetch_restaurant_info_via_gemini(store_name):
                             if off_str and off_str not in offday_list:
                                 offday_list.append(off_str)
 
-                        # 만약 panel3 구조가 다를 경우 전체 JSON 텍스트에서 시간 패턴 보조 추출
                         if not hours_list:
                             raw_d_str = json.dumps(d_data, ensure_ascii=False)
                             time_matches = re.findall(r'(?:매일|월|화|수|목|금|토|일|평일|주말)[^"]{0,10}\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2}', raw_d_str)
@@ -1052,7 +1050,7 @@ def fetch_restaurant_info_via_gemini(store_name):
                     except Exception as de:
                         err_logs.append(f"[카카오상세] {str(de)[:60]}")
 
-               if addr and hours_list:
+                if addr and hours_list:
                     hours_str = " / ".join(hours_list[:4])
                     # 영업시간 안에 '( 화 제외 )' 같은 휴무 요일 표기가 있으면 휴무일로 자동 추출
                     if not offday_list:
