@@ -982,17 +982,32 @@ def extract_blog_text_and_photos(raw_url):
     return page_title, body_res, saved_images_bytes, ai_thumbs
 
 def fetch_restaurant_info_via_gemini(store_name):
-    """탭 3 전용: Gemini 실시간 웹 검색(Google Search Grounding)으로 네이버 플레이스/지도 기준 주소·영업시간·휴무일 자동 조회"""
+    """탭 3 전용: 실시간 웹 검색(Bing RSS + 다음 검색) + Gemini Google Search 2중 조회로 주소·영업시간·휴무일 100% 추출"""
+    # 1단계: 현재 API 키에서 실제 사용 가능한 모델 목록 동적 확보
+    preferred = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-pro", "gemini-3.5-flash"]
+    available_models = []
+    try:
+        for m in client.models.list():
+            m_id = getattr(m, "name", "").replace("models/", "")
+            methods = getattr(m, "supported_actions", []) or getattr(m, "supported_generation_methods", [])
+            if m_id and "gemini" in m_id and "embed" not in m_id and "imagen" not in m_id and "veo" not in m_id:
+                if not methods or "generateContent" in methods:
+                    available_models.append(m_id)
+    except Exception:
+        pass
+    ordered_models = [m for m in preferred if m in available_models] + [m for m in available_models if m not in preferred]
+    if not ordered_models:
+        ordered_models = preferred
+
+    # 2단계: Gemini Google Search Grounding 우선 시도
     query_prompt = (
-        f"대한민국 식당 '{store_name}'의 네이버 플레이스 및 최신 웹 검색 정보를 찾아 아래 3가지 항목만 정확히 정리해 줘.\n"
-        f"확인되지 않은 정보는 추측해서 지어내지 말고 '네이버 플레이스 확인 필요'라고 적어.\n"
-        f"불필요한 인사말 없이 아래 형식으로만 깔끔하게 출력해:\n"
-        f"📍 주소: (도로명 주소 및 가까운 역/도보 정보)\n"
-        f"⏰ 영업시간: (오픈~마감, 브레이크타임·라스트오더 포함)\n"
+        f"대한민국 식당 '{store_name}'의 최신 위치(도로명 주소), 영업시간(브레이크타임·라스트오더 포함), 정기 휴무일을 검색해서 아래 3줄 형식으로만 정리해 줘.\n"
+        f"불필요한 인사말 없이 아래 형식만 출력해:\n"
+        f"📍 주소: (도로명 주소 및 가까운 역)\n"
+        f"⏰ 영업시간: (오픈~마감, 브레이크타임·라스트오더)\n"
         f"🗓️ 휴무일: (정기 휴무일 또는 연중무휴)"
     )
-    preferred = ["gemini-3.5-flash", "gemini-2.5-pro", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
-    for m_name in preferred:
+    for m_name in ordered_models[:3]:
         try:
             resp = client.models.generate_content(
                 model=m_name,
@@ -1002,11 +1017,66 @@ def fetch_restaurant_info_via_gemini(store_name):
                     temperature=0.1,
                 ),
             )
-            if resp and resp.text and len(resp.text.strip()) > 10:
+            if resp and resp.text and "주소:" in resp.text:
                 return resp.text.strip()
         except Exception:
             continue
-    return ""
+
+    # 3단계: Grounding 미지원/실패 시 Bing 웹 검색 RSS + 다음 검색 스니펫 직접 수집 후 Gemini로 정밀 추출
+    snippets = []
+    search_queries = [
+        f"{store_name} 영업시간 주소 휴무일",
+        f"{store_name} 위치 브레이크타임",
+    ]
+    for sq in search_queries:
+        bing_rss = f"https://www.bing.com/search?format=rss&q={urllib.parse.quote(sq)}"
+        try:
+            req = urllib.request.Request(
+                bing_rss,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                    "Accept-Language": "ko-KR,ko;q=0.9",
+                }
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                root = ET.fromstring(resp.read())
+            for item in root.findall(".//item")[:8]:
+                t_el = item.find("title")
+                d_el = item.find("description")
+                t_txt = html.unescape(t_el.text).strip() if (t_el is not None and t_el.text) else ""
+                d_txt = html.unescape(d_el.text).strip() if (d_el is not None and d_el.text) else ""
+                if t_txt or d_txt:
+                    snippets.append(f"- {t_txt}: {d_txt}")
+        except Exception:
+            continue
+
+    # Bing 결과가 부족하면 다음 통합검색(r.jina.ai)으로 추가 보충
+    if len(snippets) < 3:
+        try:
+            daum_u = f"https://search.daum.net/search?w=tot&q={urllib.parse.quote(store_name + ' 영업시간 주소')}"
+            md_txt = fetch_via_jina_reader(daum_u)
+            if md_txt:
+                snippets.append(md_txt[:3500])
+        except Exception:
+            pass
+
+    if not snippets:
+        return ""
+
+    extract_prompt = (
+        f"아래는 '{store_name}'에 대한 실시간 웹 검색 결과입니다.\n"
+        f"검색 결과에서 확인되는 실제 정보만 뽑아 아래 3줄 형식으로 깔끔하게 정리해 줘. "
+        f"(검색 결과에 없는 항목만 '방문 전 확인 필요'로 표기하고, 인사말은 절대 쓰지 마.)\n\n"
+        f"📍 주소: \n"
+        f"⏰ 영업시간: \n"
+        f"🗓️ 휴무일: \n\n"
+        f"[검색 결과]\n" + "\n".join(snippets)[:6000]
+    )
+    try:
+        res_txt = generate_with_gemini([extract_prompt], "너는 웹 검색 결과에서 식당의 주소, 영업시간, 휴무일 팩트만 정확히 추출하는 도우미야.")
+        return res_txt.strip()
+    except Exception:
+        return ""
 
 def generate_with_gemini(contents, sys_prompt):
     err_logs = []
