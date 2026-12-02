@@ -982,10 +982,10 @@ def extract_blog_text_and_photos(raw_url):
     return page_title, body_res, saved_images_bytes, ai_thumbs
 
 def fetch_restaurant_info_via_gemini(store_name):
-    """탭 3 전용: 1차 카카오맵(다음 장소) 상세 API 직통 조회(주소·영업시간·휴무일 정확 파싱) → 2차 Gemini 구글 실시간 검색"""
+    """탭 3 전용: 1차 카카오맵 신규 상세 API(panel3) 직통 조회(Gemini 할당량 소모 0) → 2차 Gemini 구글 실시간 검색"""
     err_logs = []
 
-    # 1단계: 카카오맵(다음 장소) 검색 → 상세 API(place.map.kakao.com/main/v/{id})로 공식 영업시간·휴무일 추출
+    # 1단계: 카카오맵 검색 → 신규 상세 API(place-api.map.kakao.com/places/panel3/{id})로 공식 주소·영업시간·휴무일 추출
     try:
         kakao_u = f"https://search.map.kakao.com/mapsearch/map.daum?callback=jQuery&q={urllib.parse.quote(store_name)}&msFlag=A&sort=0"
         headers = {
@@ -1010,43 +1010,50 @@ def fetch_restaurant_info_via_gemini(store_name):
                 offday_list = []
 
                 if place_id:
-                    detail_u = f"https://place.map.kakao.com/main/v/{place_id}"
-                    d_req = urllib.request.Request(detail_u, headers=headers)
-                    with urllib.request.urlopen(d_req, timeout=10) as d_resp:
-                        d_data = json.loads(d_resp.read().decode("utf-8", errors="ignore"))
+                    detail_u = f"https://place-api.map.kakao.com/places/panel3/{place_id}"
+                    d_headers = {
+                        "User-Agent": headers["User-Agent"],
+                        "Referer": f"https://place.map.kakao.com/{place_id}",
+                        "Origin": "https://place.map.kakao.com",
+                        "pf": "web",
+                    }
+                    try:
+                        d_req = urllib.request.Request(detail_u, headers=d_headers)
+                        with urllib.request.urlopen(d_req, timeout=10) as d_resp:
+                            d_data = json.loads(d_resp.read().decode("utf-8", errors="ignore"))
 
-                    basic = d_data.get("basicInfo", {})
-                    if basic.get("address", {}).get("newaddr", {}).get("newaddrfull"):
-                        addr_obj = basic["address"]
-                        region = addr_obj.get("region", {}).get("newaddrfullname", "")
-                        road = addr_obj.get("newaddr", {}).get("newaddrfull", "")
-                        detail_addr = addr_obj.get("addrdetail", "")
-                        addr = f"{region} {road} {detail_addr}".strip()
-                    if basic.get("phonenum"):
-                        tel = basic["phonenum"]
+                        # panel3 응답에서 주소·전화·영업시간·휴무일 추출
+                        biz_hours = d_data.get("business_hours", {})
+                        for period in biz_hours.get("period_list", []) or biz_hours.get("real_time_info", {}).get("period_list", []):
+                            for t_item in period.get("time_list", []):
+                                t_name = str(t_item.get("time_name", "")).strip()
+                                day_w = str(t_item.get("day_of_week", "")).strip()
+                                time_se = str(t_item.get("time_se", "")).strip()
+                                if time_se:
+                                    label = f"{day_w} {time_se}".strip()
+                                    if t_name and t_name != "영업시간":
+                                        label = f"{t_name}({day_w}): {time_se}" if day_w else f"{t_name}: {time_se}"
+                                    if label not in hours_list:
+                                        hours_list.append(label)
 
-                    open_hour = basic.get("openHour", {})
-                    for period in open_hour.get("periodList", []):
-                        for t_item in period.get("timeList", []):
-                            t_name = t_item.get("timeName", "").strip()
-                            day_w = t_item.get("dayOfWeek", "").strip()
-                            time_se = t_item.get("timeSE", "").strip()
-                            if time_se:
-                                label = f"{day_w} {time_se}".strip()
-                                if t_name and t_name != "영업시간":
-                                    label = f"{t_name}({day_w}): {time_se}" if day_w else f"{t_name}: {time_se}"
-                                if label not in hours_list:
-                                    hours_list.append(label)
+                        for off in biz_hours.get("offday_list", []):
+                            h_name = str(off.get("holiday_name", "")).strip()
+                            w_day = str(off.get("week_and_day", "")).strip()
+                            off_str = f"{h_name} ({w_day})".strip() if (h_name and w_day) else (w_day or h_name)
+                            if off_str and off_str not in offday_list:
+                                offday_list.append(off_str)
 
-                    for off in open_hour.get("offdayList", []):
-                        h_name = off.get("holidayName", "").strip()
-                        w_day = off.get("weekAndDay", "").strip()
-                        off_str = f"{h_name} ({w_day})".strip() if (h_name and w_day) else (w_day or h_name)
-                        if off_str and off_str not in offday_list:
-                            offday_list.append(off_str)
+                        # 만약 panel3 구조가 다를 경우 전체 JSON 텍스트에서 시간 패턴 보조 추출
+                        if not hours_list:
+                            raw_d_str = json.dumps(d_data, ensure_ascii=False)
+                            time_matches = re.findall(r'(?:매일|월|화|수|목|금|토|일|평일|주말)[^"]{0,10}\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2}', raw_d_str)
+                            for tm in dict.fromkeys(time_matches):
+                                hours_list.append(tm.strip())
+                    except Exception as de:
+                        err_logs.append(f"[카카오상세] {str(de)[:60]}")
 
                 if addr and hours_list:
-                    hours_str = " / ".join(hours_list)
+                    hours_str = " / ".join(hours_list[:4])
                     offday_str = ", ".join(offday_list) if offday_list else "없음 (연중무휴)"
                     return (
                         f"📍 주소: {addr}\n"
@@ -1057,8 +1064,8 @@ def fetch_restaurant_info_via_gemini(store_name):
     except Exception as e:
         err_logs.append(f"[카카오맵] {str(e)[:70]}")
 
-    # 2단계: 카카오맵에 영업시간이 없을 경우 Gemini Google Search Grounding으로 보완
-    preferred = ["gemini-3.5-flash", "gemini-3.5-pro-preview", "gemini-2.5-pro", "gemini-3.5-flash-lite", "gemini-2.0-flash"]
+    # 2단계: 카카오맵에 영업시간이 없을 때만 Gemini Google Search Grounding 보조 호출
+    preferred = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash"]
     available_models = []
     try:
         for m in client.models.list():
@@ -1067,8 +1074,8 @@ def fetch_restaurant_info_via_gemini(store_name):
             if m_id and "gemini" in m_id and "embed" not in m_id and "imagen" not in m_id and "veo" not in m_id:
                 if not methods or "generateContent" in methods:
                     available_models.append(m_id)
-    except Exception as e:
-        err_logs.append(f"모델목록: {str(e)[:60]}")
+    except Exception:
+        pass
 
     ordered_models = [m for m in preferred if m in available_models] + [m for m in available_models if m not in preferred]
     if not ordered_models:
@@ -1083,7 +1090,7 @@ def fetch_restaurant_info_via_gemini(store_name):
         f"🗓️ 휴무일: \n"
         f"📞 전화번호: "
     )
-    for m_name in ordered_models[:4]:
+    for m_name in ordered_models[:3]:
         try:
             resp = client.models.generate_content(
                 model=m_name,
@@ -1098,7 +1105,7 @@ def fetch_restaurant_info_via_gemini(store_name):
                 if len(cleaned) > 20 and ("주소" in cleaned or "영업시간" in cleaned):
                     return cleaned, ""
         except Exception as e:
-            err_logs.append(f"[{m_name}] {str(e)[:70]}")
+            err_logs.append(f"[{m_name}] {str(e)[:60]}")
             continue
 
     return "", " / ".join(err_logs[:3])
