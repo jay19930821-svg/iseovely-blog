@@ -982,8 +982,7 @@ def extract_blog_text_and_photos(raw_url):
     return page_title, body_res, saved_images_bytes, ai_thumbs
 
 def fetch_restaurant_info_via_gemini(store_name):
-    """탭 3 전용: 실시간 웹 검색(Bing RSS + 다음 검색) + Gemini Google Search 2중 조회로 주소·영업시간·휴무일 100% 추출"""
-    # 1단계: 현재 API 키에서 실제 사용 가능한 모델 목록 동적 확보
+    """탭 3 전용: 1차 Gemini 구글 실시간 검색(Grounding) → 2차 다음(Daum) 통합검색 장소카드 추출"""
     preferred = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-pro", "gemini-3.5-flash"]
     available_models = []
     try:
@@ -999,15 +998,16 @@ def fetch_restaurant_info_via_gemini(store_name):
     if not ordered_models:
         ordered_models = preferred
 
-    # 2단계: Gemini Google Search Grounding 우선 시도
+    # 1단계: Gemini Google Search Grounding (구글 실시간 검색 직접 호출)
     query_prompt = (
-        f"대한민국 식당 '{store_name}'의 최신 위치(도로명 주소), 영업시간(브레이크타임·라스트오더 포함), 정기 휴무일을 검색해서 아래 3줄 형식으로만 정리해 줘.\n"
-        f"불필요한 인사말 없이 아래 형식만 출력해:\n"
-        f"📍 주소: (도로명 주소 및 가까운 역)\n"
-        f"⏰ 영업시간: (오픈~마감, 브레이크타임·라스트오더)\n"
-        f"🗓️ 휴무일: (정기 휴무일 또는 연중무휴)"
+        f"구글 검색을 사용해서 대한민국 식당 '{store_name}'의 실제 도로명 주소, 영업시간(브레이크타임·라스트오더 포함), 정기 휴무일, 전화번호를 찾아줘.\n"
+        f"마크다운 볼드(**)나 인사말 없이 정확히 아래 4줄 형식으로만 출력해:\n"
+        f"📍 주소: \n"
+        f"⏰ 영업시간: \n"
+        f"🗓️ 휴무일: \n"
+        f"📞 전화번호: "
     )
-    for m_name in ordered_models[:3]:
+    for m_name in ordered_models[:4]:
         try:
             resp = client.models.generate_content(
                 model=m_name,
@@ -1017,64 +1017,39 @@ def fetch_restaurant_info_via_gemini(store_name):
                     temperature=0.1,
                 ),
             )
-            if resp and resp.text and "주소:" in resp.text:
-                return resp.text.strip()
+            if resp and resp.text:
+                cleaned = resp.text.replace("**", "").strip()
+                if len(cleaned) > 20 and ("주소" in cleaned or "영업시간" in cleaned) and cleaned.count("확인 필요") < 3:
+                    return cleaned
         except Exception:
             continue
 
-    # 3단계: Grounding 미지원/실패 시 Bing 웹 검색 RSS + 다음 검색 스니펫 직접 수집 후 Gemini로 정밀 추출
-    snippets = []
-    search_queries = [
-        f"{store_name} 영업시간 주소 휴무일",
-        f"{store_name} 위치 브레이크타임",
-    ]
-    for sq in search_queries:
-        bing_rss = f"https://www.bing.com/search?format=rss&q={urllib.parse.quote(sq)}"
-        try:
-            req = urllib.request.Request(
-                bing_rss,
-                headers={
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-                    "Accept-Language": "ko-KR,ko;q=0.9",
-                }
-            )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                root = ET.fromstring(resp.read())
-            for item in root.findall(".//item")[:8]:
-                t_el = item.find("title")
-                d_el = item.find("description")
-                t_txt = html.unescape(t_el.text).strip() if (t_el is not None and t_el.text) else ""
-                d_txt = html.unescape(d_el.text).strip() if (d_el is not None and d_el.text) else ""
-                if t_txt or d_txt:
-                    snippets.append(f"- {t_txt}: {d_txt}")
-        except Exception:
-            continue
+    # 2단계: Grounding 미지원 시 다음(Daum) 통합검색 장소 카드 직접 수집 (r.jina.ai)
+    collected_text = ""
+    try:
+        daum_u = f"https://search.daum.net/search?w=tot&q={urllib.parse.quote(store_name)}"
+        md_txt = fetch_via_jina_reader(daum_u)
+        if md_txt and len(md_txt.strip()) > 100:
+            collected_text = md_txt[:6000]
+    except Exception:
+        pass
 
-    # Bing 결과가 부족하면 다음 통합검색(r.jina.ai)으로 추가 보충
-    if len(snippets) < 3:
-        try:
-            daum_u = f"https://search.daum.net/search?w=tot&q={urllib.parse.quote(store_name + ' 영업시간 주소')}"
-            md_txt = fetch_via_jina_reader(daum_u)
-            if md_txt:
-                snippets.append(md_txt[:3500])
-        except Exception:
-            pass
-
-    if not snippets:
+    if not collected_text:
         return ""
 
     extract_prompt = (
-        f"아래는 '{store_name}'에 대한 실시간 웹 검색 결과입니다.\n"
-        f"검색 결과에서 확인되는 실제 정보만 뽑아 아래 3줄 형식으로 깔끔하게 정리해 줘. "
-        f"(검색 결과에 없는 항목만 '방문 전 확인 필요'로 표기하고, 인사말은 절대 쓰지 마.)\n\n"
+        f"아래는 '{store_name}'의 다음(Daum) 통합검색 결과입니다.\n"
+        f"장소 영역에서 실제 도로명 주소, 요일별 영업시간, 휴무일(매일 영업이면 '연중무휴'), 전화번호를 정확히 뽑아 아래 4줄 형식으로만 정리해 줘.\n"
+        f"마크다운 볼드(**)나 인사말은 절대 쓰지 마:\n\n"
         f"📍 주소: \n"
         f"⏰ 영업시간: \n"
-        f"🗓️ 휴무일: \n\n"
-        f"[검색 결과]\n" + "\n".join(snippets)[:6000]
+        f"🗓️ 휴무일: \n"
+        f"📞 전화번호: \n\n"
+        f"[검색 결과]\n{collected_text}"
     )
     try:
-        res_txt = generate_with_gemini([extract_prompt], "너는 웹 검색 결과에서 식당의 주소, 영업시간, 휴무일 팩트만 정확히 추출하는 도우미야.")
-        return res_txt.strip()
+        res_txt = generate_with_gemini([extract_prompt], "너는 검색 결과의 장소 카드에서 식당의 주소, 영업시간, 휴무일, 전화번호를 정확히 추출하는 도우미야.")
+        return res_txt.replace("**", "").strip()
     except Exception:
         return ""
 
