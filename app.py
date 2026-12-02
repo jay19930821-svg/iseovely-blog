@@ -982,8 +982,82 @@ def extract_blog_text_and_photos(raw_url):
     return page_title, body_res, saved_images_bytes, ai_thumbs
 
 def fetch_restaurant_info_via_gemini(store_name):
-    """탭 3 전용: 1차 Gemini 구글 실시간 검색 → 2차 카카오맵 직통 JSON 조회 → 3차 실패 시 원인 반환"""
+    """탭 3 전용: 1차 카카오맵(다음 장소) 상세 API 직통 조회(주소·영업시간·휴무일 정확 파싱) → 2차 Gemini 구글 실시간 검색"""
     err_logs = []
+
+    # 1단계: 카카오맵(다음 장소) 검색 → 상세 API(place.map.kakao.com/main/v/{id})로 공식 영업시간·휴무일 추출
+    try:
+        kakao_u = f"https://search.map.kakao.com/mapsearch/map.daum?callback=jQuery&q={urllib.parse.quote(store_name)}&msFlag=A&sort=0"
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Referer": "https://map.kakao.com/",
+        }
+        req = urllib.request.Request(kakao_u, headers=headers)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            raw_txt = resp.read().decode("utf-8", errors="ignore")
+
+        json_m = re.search(r"jQuery\((.*)\)\s*;?\s*$", raw_txt, re.DOTALL)
+        if json_m:
+            data = json.loads(json_m.group(1))
+            places = data.get("place", [])
+            if places:
+                p = places[0]
+                place_id = p.get("confirmid")
+                addr = p.get("new_address") or p.get("address") or ""
+                tel = p.get("tel") or "정보 없음"
+
+                hours_list = []
+                offday_list = []
+
+                if place_id:
+                    detail_u = f"https://place.map.kakao.com/main/v/{place_id}"
+                    d_req = urllib.request.Request(detail_u, headers=headers)
+                    with urllib.request.urlopen(d_req, timeout=10) as d_resp:
+                        d_data = json.loads(d_resp.read().decode("utf-8", errors="ignore"))
+
+                    basic = d_data.get("basicInfo", {})
+                    if basic.get("address", {}).get("newaddr", {}).get("newaddrfull"):
+                        addr_obj = basic["address"]
+                        region = addr_obj.get("region", {}).get("newaddrfullname", "")
+                        road = addr_obj.get("newaddr", {}).get("newaddrfull", "")
+                        detail_addr = addr_obj.get("addrdetail", "")
+                        addr = f"{region} {road} {detail_addr}".strip()
+                    if basic.get("phonenum"):
+                        tel = basic["phonenum"]
+
+                    open_hour = basic.get("openHour", {})
+                    for period in open_hour.get("periodList", []):
+                        for t_item in period.get("timeList", []):
+                            t_name = t_item.get("timeName", "").strip()
+                            day_w = t_item.get("dayOfWeek", "").strip()
+                            time_se = t_item.get("timeSE", "").strip()
+                            if time_se:
+                                label = f"{day_w} {time_se}".strip()
+                                if t_name and t_name != "영업시간":
+                                    label = f"{t_name}({day_w}): {time_se}" if day_w else f"{t_name}: {time_se}"
+                                if label not in hours_list:
+                                    hours_list.append(label)
+
+                    for off in open_hour.get("offdayList", []):
+                        h_name = off.get("holidayName", "").strip()
+                        w_day = off.get("weekAndDay", "").strip()
+                        off_str = f"{h_name} ({w_day})".strip() if (h_name and w_day) else (w_day or h_name)
+                        if off_str and off_str not in offday_list:
+                            offday_list.append(off_str)
+
+                if addr and hours_list:
+                    hours_str = " / ".join(hours_list)
+                    offday_str = ", ".join(offday_list) if offday_list else "없음 (연중무휴)"
+                    return (
+                        f"📍 주소: {addr}\n"
+                        f"⏰ 영업시간: {hours_str}\n"
+                        f"🗓️ 휴무일: {offday_str}\n"
+                        f"📞 전화번호: {tel}"
+                    ), ""
+    except Exception as e:
+        err_logs.append(f"[카카오맵] {str(e)[:70]}")
+
+    # 2단계: 카카오맵에 영업시간이 없을 경우 Gemini Google Search Grounding으로 보완
     preferred = ["gemini-3.5-flash", "gemini-3.5-pro-preview", "gemini-2.5-pro", "gemini-3.5-flash-lite", "gemini-2.0-flash"]
     available_models = []
     try:
@@ -1000,10 +1074,10 @@ def fetch_restaurant_info_via_gemini(store_name):
     if not ordered_models:
         ordered_models = preferred
 
-    # 1단계: Gemini Google Search Grounding (구글 실시간 검색)
     query_prompt = (
-        f"구글 검색을 통해 대한민국 식당 '{store_name}'의 도로명 주소, 영업시간(브레이크타임·라스트오더 포함), 정기 휴무일, 전화번호를 찾아줘.\n"
-        f"마크다운 볼드(**)나 인사말 없이 아래 4줄 형식으로만 출력해:\n"
+        f"구글 검색으로 대한민국 식당 '{store_name}'의 정확한 도로명 주소, 요일별 영업시간(브레이크타임·라스트오더 포함), 정기 휴무일, 전화번호를 찾아줘.\n"
+        f"- 휴무일이 없으면 반드시 '없음 (연중무휴)'로 적고, 휴무일이 있으면 정확한 요일(예: 매주 월요일)을 적어.\n"
+        f"- 마크다운 볼드(**)나 인사말 없이 아래 4줄 형식으로만 출력해:\n"
         f"📍 주소: \n"
         f"⏰ 영업시간: \n"
         f"🗓️ 휴무일: \n"
@@ -1026,31 +1100,6 @@ def fetch_restaurant_info_via_gemini(store_name):
         except Exception as e:
             err_logs.append(f"[{m_name}] {str(e)[:70]}")
             continue
-
-    # 2단계: 카카오맵 검색 JSON 직통 조회 (미국 서버에서도 빠른 응답)
-    try:
-        kakao_u = f"https://search.map.kakao.com/mapsearch/map.daum?callback=jQuery&q={urllib.parse.quote(store_name)}&msFlag=A&sort=0"
-        req = urllib.request.Request(
-            kakao_u,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-                "Referer": "https://map.kakao.com/",
-            }
-        )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            raw_txt = resp.read().decode("utf-8", errors="ignore")
-        json_m = re.search(r"jQuery\((.*)\)\s*;?\s*$", raw_txt, re.DOTALL)
-        if json_m:
-            data = json.loads(json_m.group(1))
-            places = data.get("place", [])
-            if places:
-                p = places[0]
-                addr = p.get("new_address") or p.get("address") or ""
-                tel = p.get("tel") or "정보 없음"
-                if addr:
-                    return f"📍 주소: {addr}\n⏰ 영업시간: 네이버/카카오맵 확인 필요\n🗓️ 휴무일: 네이버/카카오맵 확인 필요\n📞 전화번호: {tel}", ""
-    except Exception as e:
-        err_logs.append(f"[카카오맵] {str(e)[:70]}")
 
     return "", " / ".join(err_logs[:3])
 
