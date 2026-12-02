@@ -1052,8 +1052,16 @@ def fetch_restaurant_info_via_gemini(store_name):
                     except Exception as de:
                         err_logs.append(f"[카카오상세] {str(de)[:60]}")
 
-                if addr and hours_list:
+               if addr and hours_list:
                     hours_str = " / ".join(hours_list[:4])
+                    # 영업시간 안에 '( 화 제외 )' 같은 휴무 요일 표기가 있으면 휴무일로 자동 추출
+                    if not offday_list:
+                        excl_matches = re.findall(r'\(\s*([월화수목금토일,\s·/]+)\s*제외\s*\)', hours_str)
+                        for em in excl_matches:
+                            days = re.findall(r'[월화수목금토일]', em)
+                            if days:
+                                day_txt = ", ".join(f"{d}요일" for d in dict.fromkeys(days))
+                                offday_list.append(f"매주 {day_txt}")
                     offday_str = ", ".join(offday_list) if offday_list else "없음 (연중무휴)"
                     return (
                         f"📍 주소: {addr}\n"
