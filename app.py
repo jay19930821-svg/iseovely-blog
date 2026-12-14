@@ -195,9 +195,6 @@ COMMON_RICH_FORMAT_RULES = (
 )
 
 # ==========================================
-# 탭 1 전용: 누잉옷장 스타일 프롬프트 규칙 (고단가 정보 + 친근한 1인칭 수다 + 상단 고정 포맷)
-# ==========================================
-# ==========================================
 # 탭 1 전용: 이서블리 고단가 패션 스타일 (저작권·유사문서 방지 100% 창작 리라이팅)
 # ==========================================
 FASHION_NUING_SYSTEM_PROMPT = (
@@ -233,7 +230,7 @@ FASHION_NUING_SYSTEM_PROMPT = (
     "5. [사람 냄새 나는 이서블리만의 1인칭 수다 & 코디 팁 (3~4군데 필수)]:\n"
     "   정보만 나열하지 말고 원문과 다른 나만의 현실 반응과 실생활 코디 팁을 꼭 섞어줘.\n"
     "6. [충분한 본문 분량 & 모바일 짧은 호흡]:\n"
-    "   애드포스트 중간 광고가 잘 붙도록 공백 제외 1,200자 ~ 1,600자 분량을 꼭 채워줘.\n"
+    "   애드포스트 중간 광고가 잘 붙도록 공백 제외 1,200자 ~ 1,600자 분량(종합 포스팅일 경우 1,800자 ~ 2,500자)을 꼭 채워줘.\n"
     "   모든 일반 문장은 쉼표(,), 마침표(.) 단위로 끊어 한 줄에 20자를 넘지 않게 줄바꿈하고, 3~5줄 글과 [사진 N]이 번갈아 나오도록 배치해. (첨부 사진이 0장이면 [사진 N] 표기 없이 작성해.)\n"
     "7. [심플 3색 파스텔 형광펜 & 포인트 강조 (한 줄 고정, 마크다운 **, ## 금지)]:\n"
     "   - 연노랑 형광펜(3~4군데): 핵심 가격·코디 꿀팁은 '[[강조할 문구]]'\n"
@@ -452,7 +449,6 @@ def format_mobile_paragraph_spacing(raw_body):
     return "\n".join(cleaned_lines).strip()
 
 def render_inline_highlights(escaped_text):
-    # #으로 시작하는 해시태그를 네이버 스타일 파란색으로 자동 강조 (HTML 엔티티 &#... 제외)
     text = re.sub(
         r"(?<!&)#([가-힣a-zA-Z0-9_]+)",
         r'<span style="color: #0077CC; font-weight: 600;">#\1</span>',
@@ -816,7 +812,7 @@ def fetch_fashion_blogs_top20():
     return results[:20]
 
 def extract_blog_text_and_photos(raw_url):
-    """직통 HTML + r.jina.ai 마크다운 병행 추출로 본문과 고화질 사진(최대 10장) 100% 확보"""
+    """직통 HTML + r.jina.ai 마크다운 병행 추출로 본문과 고화질 사진(최대 15장) 100% 확보"""
     url = normalize_target_url(raw_url)
     final_url, page_html = fetch_html_smart(url)
 
@@ -993,7 +989,7 @@ def extract_blog_text_and_photos(raw_url):
         lines = [line.strip() for line in html.unescape(text_only).splitlines() if line.strip()]
         body_res = "\n".join(lines)[:12000]
 
-    # 경로 B: 본문이 부족하거나, 네이버 블로그에서 지연 로딩으로 사진이 1장 이하만 잡혔을 때 r.jina.ai 렌더링 결과에서 나머지 사진 10장까지 추가 수집
+    # 경로 B: 본문이 부족하거나, 네이버 블로그에서 지연 로딩으로 사진이 1장 이하만 잡혔을 때 r.jina.ai 렌더링 결과에서 나머지 사진 15장까지 추가 수집
     if len(body_res.strip()) < 80 or ("blog.naver.com" in url and len(saved_images_bytes) <= 1):
         try:
             md_text = fetch_via_jina_reader(url)
@@ -1180,7 +1176,7 @@ def generate_with_gemini(contents, sys_prompt):
     for item in contents:
         if isinstance(item, str):
             trimmed_contents.append(item)
-        elif img_added < 4:
+        elif img_added < 6:
             trimmed_contents.append(item)
             img_added += 1
 
@@ -1264,14 +1260,14 @@ with left_col:
     mode_urls_key = f"urls_{cur_mode}"
 
     if cur_mode == "fashion":
-        st.markdown('<div class="mode-banner-fashion">👗 현재 모드: [패션·착장 분석 · 누잉옷장 스타일] — 고단가 브랜드·가격 정보 + 친근한 1인칭 수다 문체로 작성합니다.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="mode-banner-fashion">👗 현재 모드: [패션·착장 분석 · 이서블리 고단가 스타일] — 개별 일괄 변환 또는 URL 3~4개 종합 포스팅 합본 생성 지원</div>', unsafe_allow_html=True)
     elif cur_mode == "issue":
         st.markdown('<div class="mode-banner-issue">🔥 현재 모드: [연예인 이슈·근황 전용] — 사건·방송 핵심 요약, 대중 반응, 비하인드 스토리 중심으로 작성합니다.</div>', unsafe_allow_html=True)
     else:
         st.markdown('<div class="mode-banner-food">🍽️ 현재 모드: [맛집 후기 자동화 전용] — 직접 찍은 사진 분석 + 주소·영업시간·휴무일 자동 검색 + 체험단 가이드라인 반영</div>', unsafe_allow_html=True)
 
     style_choice = st.selectbox(
-        "0. 적용할 블로그 문체 스타일 선택 (탭 1은 누잉옷장 스타일 자동 적용)",
+        "0. 적용할 블로그 문체 스타일 선택 (탭 1은 이서블리 고단가 패션 스타일 자동 적용)",
         list(DEFAULT_STYLES.keys()),
         key=f"style_sel_{cur_mode}"
     )
@@ -1353,29 +1349,28 @@ with left_col:
             key=f"extra_note_{cur_mode}"
         )
 
-        btn_label = "🔥 [이슈 모드] 선택한 문체로 입력한 URL 일괄 변환 & 보관함 저장" if is_issue else "👗 [패션 모드] 누잉옷장 스타일로 입력한 URL 일괄 변환 & 보관함 저장"
-        if st.button(btn_label, type="primary", use_container_width=True, key=f"btn_gen_{cur_mode}"):
-            urls = [u.strip() for u in url_box.splitlines() if u.strip().startswith("http")]
-            if not urls:
-                st.warning("URL 입력창에 유효한 웹 주소(https://...)를 하나 이상 입력해 주세요!")
-            else:
-                mode_tag = "[이슈]" if is_issue else "[패션]"
-                sys_prompt = (DEFAULT_STYLES[style_choice] + ISSUE_FORMAT_RULES) if is_issue else FASHION_NUING_SYSTEM_PROMPT
-                generated_any = False
+        if is_issue:
+            if st.button("🔥 [이슈 모드] 선택한 문체로 입력한 URL 일괄 변환 & 보관함 저장", type="primary", use_container_width=True, key="btn_gen_issue"):
+                urls = [u.strip() for u in url_box.splitlines() if u.strip().startswith("http")]
+                if not urls:
+                    st.warning("URL 입력창에 유효한 웹 주소(https://...)를 하나 이상 입력해 주세요!")
+                else:
+                    sys_prompt = DEFAULT_STYLES[style_choice] + ISSUE_FORMAT_RULES
+                    generated_any = False
 
-                for idx, target_u in enumerate(urls, start=1):
-                    with st.spinner(f"[{idx}/{len(urls)}] {mode_tag} 본문·고화질 사진 추출 및 원고 일괄 작성 중..."):
-                        try:
-                            p_title, o_body, img_bytes_list, ai_thumbs = extract_blog_text_and_photos(target_u)
-                            if len(o_body.strip()) < 50:
-                                raise ValueError("해당 URL에서 본문을 읽어오지 못했습니다. 주소가 올바른지 확인해 주세요.")
+                    for idx, target_u in enumerate(urls, start=1):
+                        with st.spinner(f"[{idx}/{len(urls)}] [이슈] 본문·고화질 사진 추출 및 상위 5% 원고 일괄 작성 중..."):
+                            try:
+                                p_title, o_body, img_bytes_list, ai_thumbs = extract_blog_text_and_photos(target_u)
+                                if len(o_body.strip()) < 50:
+                                    raise ValueError("해당 URL에서 본문을 읽어오지 못했습니다. 주소가 올바른지 확인해 주세요.")
 
-                            img_cnt = len(img_bytes_list)
-                            if is_issue:
+                                img_cnt = len(img_bytes_list)
                                 photo_guide = (
-                                    f"4. 첨부된 실제 사진 {img_cnt}장은 옷·가방·모자 색상 확인용으로만 쓰고, 배경·실내 분위기·머그잔 같은 비패션 소품·표정·포즈 묘사는 절대 넣지 마! 오직 패션 아이템과 코디 이야기만 써줘.\n"
+                                    f"4. 첨부된 실제 사진 {img_cnt}장을 확인하고 각 [사진 N] 위아래에 실제 장면·표정과 일치하는 내용을 써줘. "
+                                    f"특히 [사진 1]은 검색 미리보기에 노출될 가장 선명하고 핵심적인 대표 컷으로 배치해!\n"
                                     if img_cnt > 0
-                                    else "4. 본문 중간에 [사진 1], [사진 2] 등 사진 번호 표기는 넣지 말고 글만 깔끔하게 구성해 줘.\n"
+                                    else "4. 본문 중간에 [사진 1], [사진 2] 등 사진 번호 표기는 넣지 말고 3~5줄 문단과 인용구·형광펜 서식만 깔끔하게 구성해 줘.\n"
                                 )
                                 prompt_txt = (
                                     f"[중요 지시사항]\n"
@@ -1387,7 +1382,82 @@ with left_col:
                                     f"5. 한 줄 20자 이내 줄바꿈, 3~5줄 문단 리듬 유지, 3색 파스텔 형광펜([[ ]], [b[ ]b], [p[ ]p]) 적용, 도입부와 소제목에 제목 키워드 자연 반영!\n"
                                     f"6. 마지막 줄에 '출처-' 표기 후 바로 아래 '===TAGS===' 다음 줄에 태그 30개를 쉼표로 구분해 뽑아줘.\n"
                                 )
-                            else:
+                                if extra_note.strip():
+                                    prompt_txt += f"[추가 강조 요청]: {extra_note.strip()}\n"
+                                prompt_txt += f"\n[원본 제목]: {p_title}\n\n[참고 원문 및 사진 순서표]:\n{o_body}"
+
+                                contents = [prompt_txt]
+                                for i_idx, th in enumerate(ai_thumbs[:15], start=1):
+                                    contents.append(f"[첨부 사진 {i_idx}번]")
+                                    contents.append(th)
+
+                                full_resp = generate_with_gemini(contents, sys_prompt)
+
+                                if "===TAGS===" in full_resp:
+                                    b_part, t_part = full_resp.split("===TAGS===", 1)
+                                    body_clean = format_mobile_paragraph_spacing(b_part.strip())
+                                    tags_list = [t.strip().lstrip("#") for t in t_part.split(",") if t.strip()][:30]
+                                    tags_clean = ", ".join(dict.fromkeys(tags_list))
+                                else:
+                                    body_clean = format_mobile_paragraph_spacing(full_resp.strip())
+                                    tags_clean = ""
+
+                                plain_clean = strip_all_markers(body_clean)
+                                c_len = len(re.sub(r"\s+", "", plain_clean))
+                                ts_str = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+                                label_str = f"{ts_str[:15]}_[이슈]_{p_title[:24]} [고화질사진 {img_cnt}장 · 공백제외 {c_len}자]"
+
+                                st.session_state[mode_archive_key].insert(0, {
+                                    "id": ts_str,
+                                    "label": label_str,
+                                    "title": p_title,
+                                    "body": body_clean,
+                                    "html": build_naver_html(body_clean),
+                                    "plain": plain_clean,
+                                    "tags": tags_clean,
+                                    "images": img_bytes_list,
+                                    "char_count": c_len,
+                                })
+                                st.session_state[mode_sel_key] = 0
+                                generated_any = True
+                            except Exception as e:
+                                st.error(f"{idx}번 URL 처리 오류: {e}")
+
+                    if generated_any:
+                        st.rerun()
+        else:
+            f_btn_c1, f_btn_c2 = st.columns(2, gap="small")
+            with f_btn_c1:
+                gen_each_clicked = st.button(
+                    "👗 [개별 일괄 변환] URL마다 각각 1개씩 원고 생성",
+                    type="primary",
+                    use_container_width=True,
+                    key="btn_gen_fashion_each"
+                )
+            with f_btn_c2:
+                gen_merge_clicked = st.button(
+                    "✨ [종합 포스팅] URL 3~4개 → 하나의 합본 글로 생성",
+                    type="primary",
+                    use_container_width=True,
+                    key="btn_gen_fashion_merge"
+                )
+
+            if gen_each_clicked:
+                urls = [u.strip() for u in url_box.splitlines() if u.strip().startswith("http")]
+                if not urls:
+                    st.warning("URL 입력창에 유효한 웹 주소(https://...)를 하나 이상 입력해 주세요!")
+                else:
+                    sys_prompt = FASHION_NUING_SYSTEM_PROMPT
+                    generated_any = False
+
+                    for idx, target_u in enumerate(urls, start=1):
+                        with st.spinner(f"[{idx}/{len(urls)}] [패션] 본문·고화질 사진 추출 및 이서블리 스타일 원고 작성 중..."):
+                            try:
+                                p_title, o_body, img_bytes_list, ai_thumbs = extract_blog_text_and_photos(target_u)
+                                if len(o_body.strip()) < 50:
+                                    raise ValueError("해당 URL에서 본문을 읽어오지 못했습니다. 주소가 올바른지 확인해 주세요.")
+
+                                img_cnt = len(img_bytes_list)
                                 photo_guide = (
                                     f"4. 첨부된 실제 사진 {img_cnt}장은 옷·가방·모자 색상 확인용으로만 쓰고, 배경·실내 분위기·머그잔 같은 비패션 소품·표정·포즈 묘사는 절대 넣지 마! 오직 패션 아이템과 코디 이야기만 써줘.\n"
                                     if img_cnt > 0
@@ -1402,13 +1472,108 @@ with left_col:
                                     f"5. 중간중간 원문과 다른 이서블리만의 친근한 1인칭 코멘트와 실생활 코디 팁을 3~4군데 꼭 섞어줘.\n"
                                     f"6. 끝인사는 '그럼 다음에도 예쁜 착장 정보 들고 올게요. 오늘도 기분 좋은 하루 보내세요🌸🌸' + 하단 내부 링크 자리 표기 + 마지막 줄 '출처-' + '===TAGS===' 아래 태그 30개 출력!\n"
                                 )
+                                if extra_note.strip():
+                                    prompt_txt += f"[추가 강조 요청]: {extra_note.strip()}\n"
+                                prompt_txt += f"\n[원본 제목]: {p_title}\n\n[참고 원문 및 사진 순서표]:\n{o_body}"
 
+                                contents = [prompt_txt]
+                                for i_idx, th in enumerate(ai_thumbs[:15], start=1):
+                                    contents.append(f"[첨부 사진 {i_idx}번]")
+                                    contents.append(th)
+
+                                full_resp = generate_with_gemini(contents, sys_prompt)
+
+                                if "===TAGS===" in full_resp:
+                                    b_part, t_part = full_resp.split("===TAGS===", 1)
+                                    body_clean = format_mobile_paragraph_spacing(b_part.strip())
+                                    tags_list = [t.strip().lstrip("#") for t in t_part.split(",") if t.strip()][:30]
+                                    tags_clean = ", ".join(dict.fromkeys(tags_list))
+                                else:
+                                    body_clean = format_mobile_paragraph_spacing(full_resp.strip())
+                                    tags_clean = ""
+
+                                plain_clean = strip_all_markers(body_clean)
+                                c_len = len(re.sub(r"\s+", "", plain_clean))
+                                ts_str = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+                                label_str = f"{ts_str[:15]}_[패션]_{p_title[:24]} [고화질사진 {img_cnt}장 · 공백제외 {c_len}자]"
+
+                                st.session_state[mode_archive_key].insert(0, {
+                                    "id": ts_str,
+                                    "label": label_str,
+                                    "title": p_title,
+                                    "body": body_clean,
+                                    "html": build_naver_html(body_clean),
+                                    "plain": plain_clean,
+                                    "tags": tags_clean,
+                                    "images": img_bytes_list,
+                                    "char_count": c_len,
+                                })
+                                st.session_state[mode_sel_key] = 0
+                                generated_any = True
+                            except Exception as e:
+                                st.error(f"{idx}번 URL 처리 오류: {e}")
+
+                    if generated_any:
+                        st.rerun()
+
+            if gen_merge_clicked:
+                urls = [u.strip() for u in url_box.splitlines() if u.strip().startswith("http")]
+                if len(urls) < 2:
+                    st.warning("종합 포스팅으로 합치려면 URL 입력창에 주소를 2개 이상(권장 3~4개) 줄바꿈으로 넣어주세요!")
+                else:
+                    sys_prompt = FASHION_NUING_SYSTEM_PROMPT
+                    combined_sections = []
+                    combined_images = []
+                    combined_thumbs = []
+                    collected_titles = []
+
+                    with st.spinner(f"총 {len(urls)}개 URL의 착장 정보·고화질 사진을 하나로 통합해 종합 포스팅 생성 중..."):
+                        try:
+                            for idx, target_u in enumerate(urls, start=1):
+                                p_title, o_body, img_bytes_list, ai_thumbs = extract_blog_text_and_photos(target_u)
+                                if len(o_body.strip()) < 50:
+                                    continue
+                                collected_titles.append(p_title)
+
+                                offset = len(combined_images)
+                                avail_slots = max(0, 15 - offset)
+                                use_imgs = img_bytes_list[:avail_slots]
+                                use_thumbs = ai_thumbs[:avail_slots]
+
+                                def shift_photo_marker(m, off=offset, limit=len(use_imgs)):
+                                    num = int(m.group(1))
+                                    return f"[사진 {off + num}]" if num <= limit else ""
+
+                                shifted_body = re.sub(r"\[사진\s*(\d+)\]", shift_photo_marker, o_body)
+                                combined_images.extend(use_imgs)
+                                combined_thumbs.extend(use_thumbs)
+                                combined_sections.append(f"=== [자료 {idx}: {p_title}] ===\n{shifted_body[:4000]}")
+
+                            if len(combined_sections) < 2:
+                                raise ValueError("본문을 정상적으로 읽어온 URL이 2개 미만입니다. 주소를 확인해 주세요.")
+
+                            total_imgs = len(combined_images)
+                            photo_guide = (
+                                f"5. 첨부된 실제 사진 {total_imgs}장([사진 1]~[사진 {total_imgs}])을 각 인물·아이템 섹션에 맞춰 빠짐없이 배치해 줘! "
+                                f"단, 배경·실내 분위기·머그잔 같은 비패션 소품·표정·포즈 묘사는 절대 금지하고 오직 옷·가방·신발·코디 이야기만 써줘.\n"
+                                if total_imgs > 0
+                                else "5. 본문 중간에 [사진 1] 등 사진 번호 표기는 넣지 말고 글만 깔끔하게 구성해 줘.\n"
+                            )
+                            prompt_txt = (
+                                f"[이서블리 패션 종합 포스팅(합본) 100% 창작 리라이팅 지시사항]\n"
+                                f"1. 아래 {len(combined_sections)}개의 패션 자료를 하나로 자연스럽게 묶어 '김나영·안유진·사나 겨울 무스탕 코디 3가지 총정리!' 같은 매력적인 종합 비교·큐레이션 포스팅 1편으로 작성해 줘.\n"
+                                f"2. [저작권·유사문서 방지] 원문 문장을 절대 그대로 베끼지 말고, 각 인물별 브랜드·모델명·가격·아이템 팩트만 뽑아 완전히 새로운 문장과 표현으로 공백 제외 1,800~2,500자 작성해 줘.\n"
+                                f"3. [닉네임 고정] 원문에 다른 블로거 이름(누잉 등)이 있어도 절대 쓰지 마! 본문 맨 위는 반드시 “매일 아침 옷장 앞에서 고민하는 이서블리예요💛” + '오늘은 #핵심키워드5개 을 정리해 봤어요.' + '안녕하세요:D 이서블리입니다🌸' 순서로 시작해!\n"
+                                f"4. '#1.', '✍️ 마무리 총평' 같은 AI 티 나는 표현 절대 금지! 각 자료별로 '💛 1. [인물명] [아이템] 코디', '💛 2. [인물명] [아이템] 코디' 형태로 소제목을 나누고 브랜드명·모델명·가격을 빠짐없이 넣어줘.\n"
+                                f"{photo_guide}"
+                                f"6. 마지막에는 전체 코디를 한눈에 비교해 주는 이서블리만의 추천 코멘트 후 '그럼 다음에도 예쁜 착장 정보 들고 올게요. 오늘도 기분 좋은 하루 보내세요🌸🌸' + 하단 내부 링크 자리 표기 + 마지막 줄 '출처-' + '===TAGS===' 아래 통합 검색 태그 30개 출력!\n"
+                            )
                             if extra_note.strip():
                                 prompt_txt += f"[추가 강조 요청]: {extra_note.strip()}\n"
-                            prompt_txt += f"\n[원본 제목]: {p_title}\n\n[참고 원문 및 사진 순서표]:\n{o_body}"
+                            prompt_txt += "\n\n".join(combined_sections)
 
                             contents = [prompt_txt]
-                            for i_idx, th in enumerate(ai_thumbs[:15], start=1):
+                            for i_idx, th in enumerate(combined_thumbs[:15], start=1):
                                 contents.append(f"[첨부 사진 {i_idx}번]")
                                 contents.append(th)
 
@@ -1426,26 +1591,24 @@ with left_col:
                             plain_clean = strip_all_markers(body_clean)
                             c_len = len(re.sub(r"\s+", "", plain_clean))
                             ts_str = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-                            label_str = f"{ts_str[:15]}_{mode_tag}_{p_title[:24]} [고화질사진 {img_cnt}장 · 공백제외 {c_len}자]"
+                            merged_title = f"{collected_titles[0][:16]} 외 {len(combined_sections)-1}건 종합"
+                            label_str = f"{ts_str[:15]}_[패션·종합{len(combined_sections)}건]_{merged_title} [사진 {total_imgs}장 · 공백제외 {c_len}자]"
 
                             st.session_state[mode_archive_key].insert(0, {
                                 "id": ts_str,
                                 "label": label_str,
-                                "title": p_title,
+                                "title": merged_title,
                                 "body": body_clean,
                                 "html": build_naver_html(body_clean),
                                 "plain": plain_clean,
                                 "tags": tags_clean,
-                                "images": img_bytes_list,
+                                "images": combined_images,
                                 "char_count": c_len,
                             })
                             st.session_state[mode_sel_key] = 0
-                            generated_any = True
+                            st.rerun()
                         except Exception as e:
-                            st.error(f"{idx}번 URL 처리 오류: {e}")
-
-                if generated_any:
-                    st.rerun()
+                            st.error(f"종합 포스팅 생성 오류: {e}")
 
     else:
         st.markdown("**1. 직접 찍은 맛집 사진 불러오기 (최대 15장 · 갤럭시/아이폰/PC 사진 선택)**")
