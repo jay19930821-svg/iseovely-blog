@@ -10,8 +10,10 @@ import json
 import zipfile
 import time
 import base64
+import random
 import http.cookiejar
 from datetime import datetime
+from email.utils import parsedate_to_datetime
 from PIL import Image, ImageEnhance, ImageOps
 from google import genai
 from google.genai import types
@@ -741,12 +743,24 @@ def fetch_nate_ent_top20():
     return results[:20]
 
 def fetch_fashion_blogs_top20():
-    """탭 1 전용: 연예인 패션 인기 블로그 1~20위 수집 (Bing 웹 RSS + r.jina.ai 다음·네이버 블로그 우회)"""
-    results = []
+    """탭 1 전용: 매일 최신 기준(연·월·계절 동적 조합 + 최신순 정렬)으로 연예인 패션 블로그 1~20위 수집"""
+    now = datetime.now()
+    cur_year = now.year
+    cur_month = now.month
+    if cur_month in (12, 1, 2):
+        season_kw = "겨울"
+    elif cur_month in (3, 4, 5):
+        season_kw = "봄"
+    elif cur_month in (6, 7, 8):
+        season_kw = "여름"
+    else:
+        season_kw = "가을"
+
+    candidates = []
     seen_urls = set()
     seen_titles = set()
 
-    def add_blog_item(raw_u, raw_title, src_label="패션블로그"):
+    def add_blog_item(raw_u, raw_title, src_label="최신패션블로그", pub_dt=None):
         clean_u = urllib.parse.unquote(raw_u).split("?")[0].split("#")[0].strip()
         m_p = re.search(r"(?:m\.)?blog\.naver\.com/([a-zA-Z0-9_-]+)/(\d+)", clean_u)
         if not m_p:
@@ -754,26 +768,70 @@ def fetch_fashion_blogs_top20():
         norm_u = f"https://m.blog.naver.com/{m_p.group(1)}/{m_p.group(2)}"
         if norm_u in seen_urls:
             return False
+
+        # 오래된 연도 게시글 필터링 (발행일이 확인되고 60일 초과한 과거 글 제외)
+        date_prefix = ""
+        sort_ts = now.timestamp()
+        if pub_dt is not None:
+            age_days = (now - pub_dt).days
+            if age_days > 60:
+                return False
+            date_prefix = f"[{pub_dt.strftime('%m/%d')}] "
+            sort_ts = pub_dt.timestamp()
+
         t_clean = re.sub(r"!\[.*?\]\(.*?\)", " ", raw_title)
         t_clean = re.sub(r"<[^>]+>", " ", html.unescape(t_clean))
         t_clean = re.sub(r"\s+", " ", t_clean).strip()
         t_clean = re.sub(r"\s*[-|:]\s*(?:네이버\s*블로그|NAVER).*$", "", t_clean).strip()
         if len(t_clean) < 8 or t_clean in seen_titles:
             return False
+
         seen_urls.add(norm_u)
         seen_titles.add(t_clean)
-        results.append({"source": src_label, "title": t_clean[:80], "url": norm_u})
+        candidates.append({
+            "source": src_label,
+            "title": f"{date_prefix}{t_clean[:75]}",
+            "url": norm_u,
+            "sort_ts": sort_ts,
+        })
         return True
 
-    bing_queries = [
-        "site:blog.naver.com 연예인 공항패션 착장",
-        "site:blog.naver.com 연예인 사복패션 브랜드",
-        "site:blog.naver.com 드라마 제작발표회 패션",
+    # 1단계: 다음(Daum) 블로그 검색 최신순(sort=recency) + 최근 1주/1개월(period=w/m) 수집
+    daum_queries = [
+        f"연예인 공항패션 {cur_year}",
+        f"연예인 사복패션 {season_kw}",
+        f"제작발표회 패션 {cur_year}",
+        f"연예인 {season_kw} 코트 가방",
     ]
-    for bq in bing_queries:
-        if len(results) >= 20:
+    random.shuffle(daum_queries)
+    for dq in daum_queries[:2]:
+        if len(candidates) >= 15:
             break
-        bing_rss = f"https://www.bing.com/search?format=rss&q={urllib.parse.quote(bq)}"
+        daum_u = f"https://search.daum.net/search?w=blog&sort=recency&period=m&q={urllib.parse.quote(dq)}"
+        try:
+            md_txt = fetch_via_jina_reader(daum_u)
+            for raw_t, href in re.findall(r'\[([^\]]{8,300})\]\((https?://(?:m\.)?blog\.naver\.com/[a-zA-Z0-9_-]+/\d+[^\s\)]*)\)', md_txt):
+                add_blog_item(href, raw_t, "최신패션블로그", pub_dt=now)
+                if len(candidates) >= 15:
+                    break
+        except Exception:
+            continue
+
+    # 2단계: Bing 웹 RSS 최근 30일(age-lt43200) + 현재 연·월·계절 동적 쿼리 수집
+    bing_queries = [
+        f"site:blog.naver.com {cur_year}년 {cur_month}월 연예인 패션 착장",
+        f"site:blog.naver.com {cur_year} {season_kw} 연예인 사복패션 브랜드",
+        f"site:blog.naver.com {cur_year}년 {cur_month}월 공항패션 코디",
+        f"site:blog.naver.com {cur_year}년 {cur_month}월 제작발표회 패션",
+        f"site:blog.naver.com {cur_year} {season_kw} 연예인 코트 가방",
+        f"site:blog.naver.com {cur_year}년 {cur_month}월 인스타 사복 패션",
+    ]
+    random.shuffle(bing_queries)
+
+    for bq in bing_queries:
+        if len(candidates) >= 30:
+            break
+        bing_rss = f"https://www.bing.com/search?format=rss&q={urllib.parse.quote(bq)}&qft=%2Bfilterui%3Aage-lt43200"
         try:
             req = urllib.request.Request(
                 bing_rss,
@@ -788,28 +846,21 @@ def fetch_fashion_blogs_top20():
             for item in root.findall(".//item"):
                 t_el = item.find("title")
                 l_el = item.find("link")
+                p_el = item.find("pubDate")
+                p_dt = None
+                if p_el is not None and p_el.text:
+                    try:
+                        p_dt = parsedate_to_datetime(p_el.text.strip()).replace(tzinfo=None)
+                    except Exception:
+                        p_dt = None
                 if t_el is not None and l_el is not None and t_el.text and l_el.text:
-                    add_blog_item(l_el.text.strip(), t_el.text.strip(), "인기패션블로그")
-                    if len(results) >= 20:
-                        return results[:20]
+                    add_blog_item(l_el.text.strip(), t_el.text.strip(), "인기패션블로그", pub_dt=p_dt)
         except Exception:
             continue
 
-    if len(results) < 20:
-        for dq in ["연예인 공항패션 착장", "연예인 사복패션 브랜드"]:
-            if len(results) >= 20:
-                break
-            daum_u = f"https://search.daum.net/search?w=blog&DA=PGD&q={urllib.parse.quote(dq)}"
-            try:
-                md_txt = fetch_via_jina_reader(daum_u)
-                for raw_t, href in re.findall(r'\[([^\]]{8,300})\]\((https?://(?:m\.)?blog\.naver\.com/[a-zA-Z0-9_-]+/\d+[^\s\)]*)\)', md_txt):
-                    add_blog_item(href, raw_t, "패션블로그")
-                    if len(results) >= 20:
-                        return results[:20]
-            except Exception:
-                continue
-
-    return results[:20]
+    # 최신 발행일 순 정렬 후 상위 20개 반환
+    candidates.sort(key=lambda x: x["sort_ts"], reverse=True)
+    return [{"source": c["source"], "title": c["title"], "url": c["url"]} for c in candidates[:20]]
 
 def extract_blog_text_and_photos(raw_url):
     """직통 HTML + r.jina.ai 마크다운 병행 추출로 본문과 고화질 사진(최대 15장) 100% 확보"""
@@ -1289,7 +1340,7 @@ with left_col:
                                 st.error("네이트 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")
                 with nc2:
                     if st.button("👗 패션 블로그 인기 1~20위 불러오기", type="primary", use_container_width=True, key="btn_blog_fashion"):
-                        with st.spinner("연예인 패션 인기 블로그 1~20위를 불러오는 중..."):
+                        with st.spinner("최신 연예인 패션 인기 블로그 1~20위를 불러오는 중..."):
                             fetched = fetch_fashion_blogs_top20()
                             st.session_state[mode_news_key] = fetched
                             if not fetched:
