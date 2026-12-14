@@ -876,7 +876,7 @@ def extract_blog_text_and_photos(raw_url):
         base_key = path_only if ("pstatic.net" in u_clean or "nateimg.co.kr" in u_clean) else u_clean.split("?")[0]
         if base_key in url_to_photo_tag:
             return url_to_photo_tag[base_key]
-        if base_key in tried_urls or len(saved_images_bytes) >= 10:
+        if base_key in tried_urls or len(saved_images_bytes) >= 15:
             return None
         tried_urls.add(base_key)
 
@@ -967,7 +967,7 @@ def extract_blog_text_and_photos(raw_url):
 
         html_with_markers = re.sub(r"<(?:img|a|div)\b[^>]*>", replace_media_tag, clean_html, flags=re.IGNORECASE)
 
-        if len(saved_images_bytes) < 10:
+        if len(saved_images_bytes) < 15:
             scan_target = html.unescape(body_html if se_start else page_html)
             raw_cdn_imgs = re.findall(
                 r'(?:https?:)?//(?:postfiles|blogfiles|mblogthumb-phinf|ssl|imgnews)\.pstatic\.net/[^"\'\s<>\\]+|(?:https?:)?//[^"\'\s<>\\]*nateimg\.co\.kr/[^"\'\s<>\\]+',
@@ -979,7 +979,7 @@ def extract_blog_text_and_photos(raw_url):
                 mk = download_and_save_single_img(r_url)
                 if mk and mk not in extra_markers:
                     extra_markers.append(mk)
-                if len(saved_images_bytes) >= 10:
+                if len(saved_images_bytes) >= 15:
                     break
             if extra_markers:
                 html_with_markers += "\n" + "\n".join(extra_markers)
@@ -1408,7 +1408,7 @@ with left_col:
                             prompt_txt += f"\n[원본 제목]: {p_title}\n\n[참고 원문 및 사진 순서표]:\n{o_body}"
 
                             contents = [prompt_txt]
-                            for i_idx, th in enumerate(ai_thumbs[:10], start=1):
+                            for i_idx, th in enumerate(ai_thumbs[:15], start=1):
                                 contents.append(f"[첨부 사진 {i_idx}번]")
                                 contents.append(th)
 
