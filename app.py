@@ -129,7 +129,7 @@ DEFAULT_STRATEGY_MEMO = """📌 [통합검색 상위노출 & 체류시간 극대
 1️⃣ 최신 네이버 통합검색 SEO 핵심 수칙
 - [제목 맨 앞 배치]: 메인 핵심 키워드를 제목 맨 첫머리에 배치 (진입률 +10.6%)
 - [연관 키워드 조합]: 메인 키워드 단독 대신 검색 의도에 맞는 연관 키워드 2~3개 조합 (같은 단어 반복·억지 어순 금지)
-- [본문·소제목 일치]: 도입부 첫 문단과 소제목(#1, #2)에 제목 키워드를 자연스럽게 반영해 SEO 예선 통과
+- [본문·소제목 일치]: 도입부 첫 문단과 소제목에 제목 키워드를 자연스럽게 반영해 SEO 예선 통과
 - [고퀄리티 집중 발행]: 지수별 트래픽 총량이 배분되므로 무리한 다량 발행보다 1일 1~2포 고퀄리티 글로 체류시간·이용자 반응 확보
 
 2️⃣ 추천 발행 골든타임
@@ -194,23 +194,56 @@ COMMON_RICH_FORMAT_RULES = (
     "   - 검색 결과 미리보기에 본문 이미지가 노출되므로, 첨부된 사진 중 가장 주제가 선명하고 시선을 끄는 대표 컷을 도입부 직후 첫 번째 사진([사진 1])으로 우선 배치해.\n"
 )
 
-FASHION_FORMAT_RULES = (
-    "\n\n[👗 패션·착장 분석 모드 전용 규칙 · 통합검색 SEO 최적화 · 3색 심플 음영 서식]\n"
-    "1. [네이버 상위 5% 애드포스트 황금 글자 수 준수 (공백 제외 1,500~2,000자)]: "
-    "네이버 홈피드 노출과 중간 애드포스트 수익이 극대화되는 '공백 제외 1,500자 ~ 2,000자' 분량을 반드시 채워 작성해!\n"
-    "2. [자기소개 금지 & 맨 위 SEO 최적화 제목 2가지 추천]: "
-    "자기소개 인사말 절대 금지! 맨 첫 줄부터 아래 형식으로 제목 2가지만 먼저 제시해 줘:\n"
-    "   [제목 추천 1 - 이서블리 시그니처형] (후킹 문구 + 연예인/브랜드/아이템 포인트 + 이모지 ✨ 조합)\n"
-    "   [제목 추천 2 - 통합검색 상위노출 SEO형] (반드시 메인 핵심 키워드[예: 연예인명+착장/공항패션/브랜드]를 맨 첫머리에 배치하고, 검색자가 함께 찾을 연관 키워드 2~3개[아이템명, 컬러, 코디 등]를 자연스럽게 조합한 제목. 동일 단어 반복 금지)\n"
-    "   그 다음 줄에 '===' 를 적고 자기소개 없이 바로 본문 첫 문장을 시작해.\n"
-    "3. [인물별 다중 착장(사진 2~3장 이상) 및 모든 룩 균형 반영]: "
-    "각 인물 섹션마다 서로 다른 코디가 담긴 2~3장([사진 1], [사진 3] 등)을 3~5줄 글과 번갈아 배치하고, "
-    "나머지 사진 속 착장(다른 컬러·아이템)과 실생활 코디 조합·컬러 배색·소품 팁을 꼭 포함해!\n"
-    "4. [첨부 사진 실제 착장·색상 100% 정확 일치]: "
-    "첨부된 실제 사진이 있으면 직접 확인하고 각 [사진 N] 위아래에는 해당 사진에 실제로 보이는 옷 색상·아이템·핏만 묘사해. (첨부 사진이 0장이면 [사진 N] 표기 없이 본문만 작성해.)\n"
-    + COMMON_RICH_FORMAT_RULES +
-    "8. [맨 마지막 11pt 출처 표기 & 태그 30개]: "
-    "맨 마지막 줄에는 원문에 출처가 있으면 '출처- (원문 출처)'를, 없으면 정확히 '출처-' 만 단독 줄로 적고, 바로 다음 줄 '===TAGS===' 아래에 검색 태그 30개를 쉼표로 구분해 출력해."
+# ==========================================
+# 탭 1 전용: 누잉옷장 스타일 프롬프트 규칙 (고단가 정보 + 친근한 1인칭 수다 + 상단 고정 포맷)
+# ==========================================
+FASHION_NUING_SYSTEM_PROMPT = (
+    "너는 월 50~100만 원대 애드포스트 수익을 내는 인기 패션 블로거('누잉옷장' 스타일)의 문체와 구성을 100% 구사하는 블로거 '이서블리'야.\n"
+    "기계적인 AI 기사 요약 느낌('#1.', '✍️ 마무리 총평', '분위기를 180도 바꾼', '완벽하게 뽐냈어요' 등)을 완전히 버리고, "
+    "실제 30대 직장인 여성이 친한 친구에게 수다 떨듯 담백하고 친근한 1인칭 말투로 작성해.\n\n"
+    "[👗 탭 1: 누잉옷장 스타일 필수 작성 규칙]\n"
+    "1. [맨 위 SEO 최적화 제목 2가지 추천]:\n"
+    "   맨 첫 줄부터 아래 형식으로 제목 2가지만 먼저 제시해 줘:\n"
+    "   [제목 추천 1 - 누잉 감성 후킹형] (예: 평범한 블랙코트룩도 이렇게 귀엽게! 김나영 겨울 데일리룩, 구찌 코트와 가방)\n"
+    "   [제목 추천 2 - 통합검색 상위노출 SEO형] (반드시 메인 핵심 키워드[연예인명+패션/코트/가방/브랜드]를 맨 첫머리에 배치하고, 검색 의도에 맞는 연관 키워드 2~3개를 자연스럽게 조합한 제목. 동일 단어 반복 금지)\n"
+    "   그 다음 줄에 '===' 를 적고 본문을 시작해.\n"
+    "2. [누잉식 상단 고정 포맷 (반드시 준수)]:\n"
+    "   본문 맨 첫 3줄은 아래 순서대로 고정해서 시작해:\n"
+    "   “오늘 뭐 입지?”를 고민하는 이서블리예요💛\n"
+    "   오늘은 #핵심키워드1 #핵심키워드2 #핵심키워드3 #핵심키워드4 #핵심키워드5 을 가져왔습니다.\n"
+    "   안녕하세요:D 이서블리입니다🌸\n"
+    "   그 바로 아래부터 '블랙코트에 청바지, 누구나 한 번쯤 입어봤을 조합이잖아요.'처럼 일상 공감 멘트 4~5줄로 자연스럽게 들어가.\n"
+    "3. [AI 티 제거 & 아이템별 '💛' 소제목 구성]:\n"
+    "   '#1.', '#2.', '✍️ 마무리 총평' 같은 딱딱한 소제목은 절대 쓰지 마!\n"
+    "   대신 누잉 스타일처럼 아래 형태로 섹션을 나눠:\n"
+    "   - 💛 오늘의 [인물명] 룩\n"
+    "   - 💛 [인물명] 코트 (또는 자켓/니트/모자)\n"
+    "   - 💛 [인물명] 가방 (또는 슈즈/주얼리)\n"
+    "4. [고단가 정보(브랜드·모델명·가격) 최우선 반영]:\n"
+    "   단순히 '예쁘다, 세련됐다' 같은 사진 외형 묘사만 길게 쓰지 마! "
+    "원문에 나온 정확한 ((브랜드명)), [b[정확한 모델명]b], [[가격(원)]] 정보를 소제목 바로 아래에 깔끔하게 명시해 줘. "
+    "(원문에 가격이 없다면 억지로 지어내지 말고 브랜드·모델명·소재·디테일 특징에 집중해.)\n"
+    "5. [사람 냄새 나는 1인칭 수다 & 취향 코멘트 (3~4군데 필수)]:\n"
+    "   정보만 나열하지 말고 중간중간 내 취향과 현실 반응을 꼭 섞어줘.\n"
+    "   예: '저는 이번 코디에서 모자가 제일 눈에 들어오더라고요', '요거 꼭 따라 입어봐야겠어요', '가격은 사악하지만 진짜 탐나네요ㅋㅋ', '옷장에 있는 블랙코트에 소품 하나만 더해도 충분히 새로운 느낌을 낼 수 있겠어요'\n"
+    "6. [충분한 본문 분량 & 모바일 짧은 호흡]:\n"
+    "   애드포스트 중간 광고가 잘 붙도록 공백 제외 1,200자 ~ 1,600자 분량을 꼭 채워줘.\n"
+    "   모든 일반 문장은 쉼표(,), 마침표(.) 단위로 끊어 한 줄에 20자를 넘지 않게 줄바꿈하고, 3~5줄 글과 [사진 N]이 번갈아 나오도록 배치해.\n"
+    "   첨부된 실제 사진이 있으면 각 [사진 N] 위아래에 실제 사진 속 착장·색상과 100% 일치하게 묘사해. (첨부 사진이 0장이면 [사진 N] 표기 없이 작성해.)\n"
+    "7. [심플 3색 파스텔 형광펜 & 포인트 강조 (한 줄 고정, 마크다운 **, ## 금지)]:\n"
+    "   - 연노랑 형광펜(3~4군데): 핵심 가격·코디 꿀팁은 '[[강조할 문구]]'\n"
+    "   - 연하늘 형광펜(3~4군데): 핵심 모델명·아이템명은 '[b[강조할 문구]b]'\n"
+    "   - 연핑크 형광펜(2~3군데): 추천 상황(출근룩, 연말 모임룩, 데일리룩)은 '[p[강조할 문구]p]'\n"
+    "   - 포인트 글자색+볼드(5~7군데): 핵심 브랜드명·인물명은 '((강조할 단어))'\n"
+    "   - 두꺼운 블랙 볼드(4~6군데): 중요 키워드는 '<<강조할 단어>>'\n"
+    "   - 강조 기호 안의 문구는 20자 이내로 짧게 써서 절대 줄바꿈되지 않게 해!\n"
+    "8. [자연스러운 끝인사 & 하단 내부 링크 자리 + 출처 + 태그 30개]:\n"
+    "   '✍️ 마무리 총평' 없이 자연스럽게 여운을 남기며 아래 멘트로 마무리해:\n"
+    "   그럼 전 또 이쁜 거 들고 올게요.\n"
+    "   이만 총총🌸🌸\n\n"
+    "   [📌 함께 보면 좋은 관련 글 — 내 블로그 패션 글 링크 2개 추가 위치]\n"
+    "   마지막 줄에는 원문에 출처가 있으면 '출처- (원문 출처)'를, 없으면 '출처-'만 단독 줄로 적고, "
+    "바로 다음 줄 '===TAGS===' 아래에 검색 태그 30개를 쉼표로 구분해 출력해."
 )
 
 ISSUE_FORMAT_RULES = (
@@ -342,6 +375,12 @@ def format_mobile_paragraph_spacing(raw_body):
     source_line = ""
     processed_blocks = []
 
+    special_prefixes = (
+        "[제목", "#1.", "#2.", "#3.", "#4.", "#5.", "#6.",
+        "1.", "2.", "3.", "4.", "💡", "✍️", "✅", "🎨", "👜", "🍽️",
+        "💛", "[📌", "[사진", "> ", "📍", "⏰", "🗓️", "📞", "오늘은 #"
+    )
+
     for line in lines:
         stripped = line.strip()
         if stripped.startswith(("출처-", "출처:", "출처 -", "출처 :")):
@@ -351,10 +390,7 @@ def format_mobile_paragraph_spacing(raw_body):
         if stripped == "":
             processed_blocks.append("")
             continue
-        is_special = (
-            stripped in ("---", "===")
-            or stripped.startswith(("[제목", "#1.", "#2.", "#3.", "#4.", "#5.", "#6.", "1.", "2.", "3.", "4.", "💡", "✍️", "✅", "🎨", "👜", "🍽️", "[사진", "> ", "📍", "⏰", "🗓️", "📞"))
-        )
+        is_special = stripped in ("---", "===") or stripped.startswith(special_prefixes)
         if is_special:
             processed_blocks.append(stripped)
         else:
@@ -365,16 +401,13 @@ def format_mobile_paragraph_spacing(raw_body):
         if item == "":
             merged_lines.append("")
             continue
-        is_spec = (
-            item in ("---", "===")
-            or item.startswith(("[제목", "#1.", "#2.", "#3.", "#4.", "#5.", "#6.", "1.", "2.", "3.", "4.", "💡", "✍️", "✅", "🎨", "👜", "🍽️", "[사진", "> ", "📍", "⏰", "🗓️", "📞"))
-        )
+        is_spec = item in ("---", "===") or item.startswith(special_prefixes)
         if (
             not is_spec
             and visible_len(item) <= 3
             and merged_lines
             and merged_lines[-1] != ""
-            and not merged_lines[-1].startswith(("[제목", "#", "💡", "✍️", "✅", "🍽️", "[사진", "> ", "---", "===", "📍", "⏰", "🗓️", "📞"))
+            and not merged_lines[-1].startswith(("[제목", "#", "💡", "✍️", "✅", "🍽️", "💛", "[📌", "[사진", "> ", "---", "===", "📍", "⏰", "🗓️", "📞", "오늘은 #"))
         ):
             merged_lines[-1] = merged_lines[-1] + " " + item
         else:
@@ -382,6 +415,7 @@ def format_mobile_paragraph_spacing(raw_body):
 
     cleaned_lines = []
     consecutive_text_lines = 0
+    block_break_prefixes = ("#1.", "#2.", "#3.", "#4.", "#5.", "#6.", "1.", "2.", "3.", "4.", "💡", "✍️", "✅", "🎨", "👜", "🍽️", "💛", "[📌", "[사진", "> ")
     for stripped in merged_lines:
         if stripped == "":
             if len(cleaned_lines) >= 2 and cleaned_lines[-1] == "" and cleaned_lines[-2] == "":
@@ -391,7 +425,7 @@ def format_mobile_paragraph_spacing(raw_body):
         elif stripped.startswith("[제목 추천"):
             cleaned_lines.append(stripped)
             consecutive_text_lines = 0
-        elif stripped in ("---", "===") or stripped.startswith(("#1.", "#2.", "#3.", "#4.", "#5.", "#6.", "1.", "2.", "3.", "4.", "💡", "✍️", "✅", "🎨", "👜", "🍽️", "[사진", "> ")):
+        elif stripped in ("---", "===") or stripped.startswith(block_break_prefixes):
             if cleaned_lines and cleaned_lines[-1] != "":
                 cleaned_lines.append("")
             cleaned_lines.append(stripped)
@@ -464,10 +498,10 @@ def build_naver_html(plain_text):
                 'padding: 12px 16px; margin: 14px 0; font-size: 15px; font-weight: 600; color: #1E293B;">'
                 f'{quote_content}</blockquote>'
             )
-        elif stripped.startswith(("#1.", "#2.", "#3.", "#4.", "#5.", "#6.", "1.", "2.", "3.", "4.", "💡", "✍️", "✅", "🎨", "👜", "🍽️")):
+        elif stripped.startswith(("#1.", "#2.", "#3.", "#4.", "#5.", "#6.", "1.", "2.", "3.", "4.", "💡", "✍️", "✅", "🎨", "👜", "🍽️", "💛")):
             sub_clean = strip_all_markers(escaped)
             html_parts.append(f'<p style="font-size: 18px; font-weight: 700; color: #111111; margin-top: 14px; margin-bottom: 8px;">{sub_clean}</p>')
-        elif stripped.startswith("[사진"):
+        elif stripped.startswith(("[사진", "[📌")):
             html_parts.append(f'<p style="font-size: 14px; font-weight: 700; color: #03C75A; margin: 14px 0;">{escaped}</p>')
         elif stripped == "":
             html_parts.append("<p><br></p>")
@@ -1052,7 +1086,6 @@ def fetch_restaurant_info_via_gemini(store_name):
 
                 if addr and hours_list:
                     hours_str = " / ".join(hours_list[:4])
-                    # 영업시간 안에 '( 화 제외 )' 같은 휴무 요일 표기가 있으면 휴무일로 자동 추출
                     if not offday_list:
                         excl_matches = re.findall(r'\(\s*([월화수목금토일,\s·/]+)\s*제외\s*\)', hours_str)
                         for em in excl_matches:
@@ -1220,14 +1253,14 @@ with left_col:
     mode_urls_key = f"urls_{cur_mode}"
 
     if cur_mode == "fashion":
-        st.markdown('<div class="mode-banner-fashion">👗 현재 모드: [패션·착장 분석 전용] — 아이템·브랜드·컬러 배색·실생활 코디 팁 중심으로 작성합니다.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="mode-banner-fashion">👗 현재 모드: [패션·착장 분석 · 누잉옷장 스타일] — 고단가 브랜드·가격 정보 + 친근한 1인칭 수다 문체로 작성합니다.</div>', unsafe_allow_html=True)
     elif cur_mode == "issue":
         st.markdown('<div class="mode-banner-issue">🔥 현재 모드: [연예인 이슈·근황 전용] — 사건·방송 핵심 요약, 대중 반응, 비하인드 스토리 중심으로 작성합니다.</div>', unsafe_allow_html=True)
     else:
         st.markdown('<div class="mode-banner-food">🍽️ 현재 모드: [맛집 후기 자동화 전용] — 직접 찍은 사진 분석 + 주소·영업시간·휴무일 자동 검색 + 체험단 가이드라인 반영</div>', unsafe_allow_html=True)
 
     style_choice = st.selectbox(
-        "0. 적용할 블로그 문체 스타일 선택 (심플 3색 파스텔 형광펜 · 포인트 글자색 · 인용구 자동 적용)",
+        "0. 적용할 블로그 문체 스타일 선택 (탭 1은 누잉옷장 스타일 자동 적용)",
         list(DEFAULT_STYLES.keys()),
         key=f"style_sel_{cur_mode}"
     )
@@ -1305,50 +1338,61 @@ with left_col:
 
         extra_note = st.text_input(
             "강조 포인트 (선택사항)",
-            placeholder="예: 방송 속 결정적 멘트 강조, 팬들 반응 위주로 써줘" if is_issue else "예: 하객룩 코디 추천 강조, 키작녀 비율 보완 팁 위주로 써줘",
+            placeholder="예: 방송 속 결정적 멘트 강조, 팬들 반응 위주로 써줘" if is_issue else "예: 코트·가방 가격 정보 강조, 연말 모임룩 코디 팁 위주로 써줘",
             key=f"extra_note_{cur_mode}"
         )
 
-        btn_label = "🔥 [이슈 모드] 선택한 문체로 입력한 URL 일괄 변환 & 보관함 저장" if is_issue else "👗 [패션 모드] 선택한 문체로 입력한 URL 일괄 변환 & 보관함 저장"
+        btn_label = "🔥 [이슈 모드] 선택한 문체로 입력한 URL 일괄 변환 & 보관함 저장" if is_issue else "👗 [패션 모드] 누잉옷장 스타일로 입력한 URL 일괄 변환 & 보관함 저장"
         if st.button(btn_label, type="primary", use_container_width=True, key=f"btn_gen_{cur_mode}"):
             urls = [u.strip() for u in url_box.splitlines() if u.strip().startswith("http")]
             if not urls:
                 st.warning("URL 입력창에 유효한 웹 주소(https://...)를 하나 이상 입력해 주세요!")
             else:
                 mode_tag = "[이슈]" if is_issue else "[패션]"
-                active_rules = ISSUE_FORMAT_RULES if is_issue else FASHION_FORMAT_RULES
-                sys_prompt = DEFAULT_STYLES[style_choice] + active_rules
+                sys_prompt = (DEFAULT_STYLES[style_choice] + ISSUE_FORMAT_RULES) if is_issue else FASHION_NUING_SYSTEM_PROMPT
                 generated_any = False
 
                 for idx, target_u in enumerate(urls, start=1):
-                    with st.spinner(f"[{idx}/{len(urls)}] {mode_tag} 본문·고화질 사진 추출 및 상위 5% 원고 일괄 작성 중..."):
+                    with st.spinner(f"[{idx}/{len(urls)}] {mode_tag} 본문·고화질 사진 추출 및 원고 일괄 작성 중..."):
                         try:
                             p_title, o_body, img_bytes_list, ai_thumbs = extract_blog_text_and_photos(target_u)
                             if len(o_body.strip()) < 50:
                                 raise ValueError("해당 URL에서 본문을 읽어오지 못했습니다. 주소가 올바른지 확인해 주세요.")
 
                             img_cnt = len(img_bytes_list)
-                            mode_inst = (
-                                "2. [연예인 이슈·근황 모드]: 옷·가방 코디 추천은 쓰지 말고 사건·방송·SNS 근황 전말과 대중 반응을 스토리텔링해 줘!\n"
-                                if is_issue
-                                else "2. [패션·착장 분석 모드]: 각 인물 섹션마다 서로 다른 착장 사진 2~3장을 배치하고 컬러 배색·실생활 코디 팁을 포함해 줘!\n"
-                            )
-                            photo_guide = (
-                                f"4. 첨부된 실제 사진 {img_cnt}장을 확인하고 각 [사진 N] 위아래에 실제 장면·착장과 일치하는 내용을 써줘. "
-                                f"특히 [사진 1]은 검색 미리보기에 노출될 가장 선명하고 핵심적인 대표 컷으로 배치해!\n"
-                                if img_cnt > 0
-                                else "4. 본문 중간에 [사진 1], [사진 2] 등 사진 번호 표기는 넣지 말고 3~5줄 문단과 인용구·형광펜 서식만 깔끔하게 구성해 줘.\n"
-                            )
-                            prompt_txt = (
-                                f"[중요 지시사항]\n"
-                                f"1. 네이버 상위 5% 애드포스트 기준인 '공백 제외 1,500자 ~ 2,000자' 분량을 정확히 맞춰 풍성하게 작성해 줘!\n"
-                                f"{mode_inst}"
-                                f"3. 자기소개 멘트 절대 금지! 맨 위 [제목 추천 1], [제목 추천 2] 직후 바로 핵심 내용으로 시작해. "
-                                f"[제목 추천 2]는 메인 핵심 키워드를 맨 첫머리에 두고 검색 의도에 맞는 연관 키워드 2~3개를 조합해!\n"
-                                f"{photo_guide}"
-                                f"5. 한 줄 20자 이내 줄바꿈, 3~5줄 문단 리듬 유지, 3색 파스텔 형광펜([[ ]], [b[ ]b], [p[ ]p]) 적용, 도입부와 소제목에 제목 키워드 자연 반영!\n"
-                                f"6. 마지막 줄에 '출처-' 표기 후 바로 아래 '===TAGS===' 다음 줄에 태그 30개를 쉼표로 구분해 뽑아줘.\n"
-                            )
+                            if is_issue:
+                                photo_guide = (
+                                    f"4. 첨부된 실제 사진 {img_cnt}장을 확인하고 각 [사진 N] 위아래에 실제 장면·표정과 일치하는 내용을 써줘. "
+                                    f"특히 [사진 1]은 검색 미리보기에 노출될 가장 선명하고 핵심적인 대표 컷으로 배치해!\n"
+                                    if img_cnt > 0
+                                    else "4. 본문 중간에 [사진 1], [사진 2] 등 사진 번호 표기는 넣지 말고 3~5줄 문단과 인용구·형광펜 서식만 깔끔하게 구성해 줘.\n"
+                                )
+                                prompt_txt = (
+                                    f"[중요 지시사항]\n"
+                                    f"1. 네이버 상위 5% 애드포스트 기준인 '공백 제외 1,500자 ~ 2,000자' 분량을 정확히 맞춰 풍성하게 작성해 줘!\n"
+                                    f"2. [연예인 이슈·근황 모드]: 옷·가방 코디 추천은 쓰지 말고 사건·방송·SNS 근황 전말과 대중 반응을 스토리텔링해 줘!\n"
+                                    f"3. 자기소개 멘트 절대 금지! 맨 위 [제목 추천 1], [제목 추천 2] 직후 바로 핵심 내용으로 시작해. "
+                                    f"[제목 추천 2]는 메인 핵심 키워드를 맨 첫머리에 두고 검색 의도에 맞는 연관 키워드 2~3개를 조합해!\n"
+                                    f"{photo_guide}"
+                                    f"5. 한 줄 20자 이내 줄바꿈, 3~5줄 문단 리듬 유지, 3색 파스텔 형광펜([[ ]], [b[ ]b], [p[ ]p]) 적용, 도입부와 소제목에 제목 키워드 자연 반영!\n"
+                                    f"6. 마지막 줄에 '출처-' 표기 후 바로 아래 '===TAGS===' 다음 줄에 태그 30개를 쉼표로 구분해 뽑아줘.\n"
+                                )
+                            else:
+                                photo_guide = (
+                                    f"4. 첨부된 실제 사진 {img_cnt}장을 확인하고 각 [사진 N] 위아래에 실제 착장·색상과 일치하는 내용을 써줘.\n"
+                                    if img_cnt > 0
+                                    else "4. 본문 중간에 [사진 1], [사진 2] 등 사진 번호 표기는 넣지 말고 글만 깔끔하게 구성해 줘.\n"
+                                )
+                                prompt_txt = (
+                                    f"[누잉옷장 스타일 패션 원고 지시사항]\n"
+                                    f"1. 공백 제외 1,200자 ~ 1,600자 분량으로 알차게 작성해 줘.\n"
+                                    f"2. 본문 맨 위는 반드시 페르소나 1줄 + '오늘은 #키워드5개 을 가져왔습니다.' + '안녕하세요:D 이서블리입니다🌸' 순서로 시작해!\n"
+                                    f"3. '#1.', '✍️ 마무리 총평' 같은 AI 티 나는 표현 절대 금지! '💛 오늘의 OO룩', '💛 OO 코트', '💛 OO 가방' 식으로 소제목을 달고, 원문에 있는 브랜드명·정확한 모델명·가격을 빠짐없이 넣어줘.\n"
+                                    f"{photo_guide}"
+                                    f"5. 중간중간 '저는 이번 코디에서 ~가 제일 눈에 들어오더라고요', '진짜 탐나네요ㅋㅋ' 같은 친근한 1인칭 수다 코멘트를 3~4군데 꼭 섞어줘.\n"
+                                    f"6. 끝인사는 '그럼 전 또 이쁜 거 들고 올게요. 이만 총총🌸🌸' + 하단 내부 링크 자리 표기 + 마지막 줄 '출처-' + '===TAGS===' 아래 태그 30개 출력!\n"
+                                )
+
                             if extra_note.strip():
                                 prompt_txt += f"[추가 강조 요청]: {extra_note.strip()}\n"
                             prompt_txt += f"\n[원본 제목]: {p_title}\n\n[참고 원문 및 사진 순서표]:\n{o_body}"
