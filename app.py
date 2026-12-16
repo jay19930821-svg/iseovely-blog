@@ -1081,10 +1081,12 @@ def extract_blog_text_and_photos(raw_url):
     return page_title, body_res, saved_images_bytes, ai_thumbs
 
 def fetch_restaurant_info_via_gemini(store_name):
-    """탭 3 전용: 1차 카카오맵 신규 상세 API(panel3) 직통 조회(Gemini 할당량 소모 0) → 2차 Gemini 구글 실시간 검색"""
+    """탭 3 전용: 1차 카카오맵(panel3) → 2차 웹 검색 스니펫 파싱(할당량 0) → 3차 Gemini 보조 추출"""
     err_logs = []
+    fallback_addr = ""
+    fallback_tel = "정보 없음"
 
-    # 1단계: 카카오맵 검색 → 신규 상세 API(place-api.map.kakao.com/places/panel3/{id})로 공식 주소·영업시간·휴무일 추출
+    # 1단계: 카카오맵 검색 → 신규 상세 API(panel3)로 공식 주소·영업시간·휴무일 추출
     try:
         kakao_u = f"https://search.map.kakao.com/mapsearch/map.daum?callback=jQuery&q={urllib.parse.quote(store_name)}&msFlag=A&sort=0"
         headers = {
@@ -1099,11 +1101,13 @@ def fetch_restaurant_info_via_gemini(store_name):
         if json_m:
             data = json.loads(json_m.group(1))
             places = data.get("place", [])
-            if places:
-                p = places[0]
+            for p in places[:3]:
                 place_id = p.get("confirmid")
                 addr = p.get("new_address") or p.get("address") or ""
                 tel = p.get("tel") or "정보 없음"
+                if addr and not fallback_addr:
+                    fallback_addr = addr
+                    fallback_tel = tel
 
                 hours_list = []
                 offday_list = []
@@ -1168,14 +1172,49 @@ def fetch_restaurant_info_via_gemini(store_name):
     except Exception as e:
         err_logs.append(f"[카카오맵] {str(e)[:70]}")
 
-    # 2단계: 카카오맵에 영업시간이 없을 때만 Gemini Google Search Grounding 보조 호출
-    preferred = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash"]
+    # 2단계: Gemini 할당량 소모 없이 Bing 웹 검색 스니펫에서 영업시간·휴무일 보조 수집
+    snippets = []
+    web_hours = ""
+    web_offday = ""
+    for sq in [f"{store_name} 영업시간 휴무일", f"{store_name} 주소 영업시간"]:
+        bing_rss = f"https://www.bing.com/search?format=rss&q={urllib.parse.quote(sq)}"
+        try:
+            req = urllib.request.Request(
+                bing_rss,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                    "Accept-Language": "ko-KR,ko;q=0.9",
+                }
+            )
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                root = ET.fromstring(resp.read())
+            for item in root.findall(".//item")[:6]:
+                t_el = item.find("title")
+                d_el = item.find("description")
+                t_txt = html.unescape(t_el.text).strip() if (t_el is not None and t_el.text) else ""
+                d_txt = html.unescape(d_el.text).strip() if (d_el is not None and d_el.text) else ""
+                merged = f"{t_txt} {d_txt}".strip()
+                if merged:
+                    snippets.append(merged)
+                    if not web_hours:
+                        hm = re.search(r'(?:매일|월|화|수|목|금|토|일|평일|주말|영업시간)?\s*\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2}', merged)
+                        if hm:
+                            web_hours = hm.group(0).strip()
+                    if not web_offday:
+                        om = re.search(r'(?:매주\s*[월화수목금토일,\s]+요일\s*(?:정기)?휴무|연중무휴|[월화수목금토일]요일\s*휴무)', merged)
+                        if om:
+                            web_offday = om.group(0).strip()
+        except Exception:
+            continue
+
+    # 3단계: Gemini 보조 추출 (종료된 gemini-2.5-flash 제외, 스니펫이 있으면 일반 추출로 한도 절약)
+    preferred = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.5-pro-preview"]
     available_models = []
     try:
         for m in client.models.list():
             m_id = getattr(m, "name", "").replace("models/", "")
             methods = getattr(m, "supported_actions", []) or getattr(m, "supported_generation_methods", [])
-            if m_id and "gemini" in m_id and "embed" not in m_id and "imagen" not in m_id and "veo" not in m_id:
+            if m_id and "gemini" in m_id and "2.5-flash" not in m_id and "embed" not in m_id and "imagen" not in m_id and "veo" not in m_id:
                 if not methods or "generateContent" in methods:
                     available_models.append(m_id)
     except Exception:
@@ -1185,32 +1224,60 @@ def fetch_restaurant_info_via_gemini(store_name):
     if not ordered_models:
         ordered_models = preferred
 
-    query_prompt = (
-        f"구글 검색으로 대한민국 식당 '{store_name}'의 정확한 도로명 주소, 요일별 영업시간(브레이크타임·라스트오더 포함), 정기 휴무일, 전화번호를 찾아줘.\n"
-        f"- 휴무일이 없으면 반드시 '없음 (연중무휴)'로 적고, 휴무일이 있으면 정확한 요일(예: 매주 월요일)을 적어.\n"
-        f"- 마크다운 볼드(**)나 인사말 없이 아래 4줄 형식으로만 출력해:\n"
-        f"📍 주소: \n"
-        f"⏰ 영업시간: \n"
-        f"🗓️ 휴무일: \n"
-        f"📞 전화번호: "
-    )
-    for m_name in ordered_models[:3]:
-        try:
-            resp = client.models.generate_content(
-                model=m_name,
-                contents=query_prompt,
-                config=types.GenerateContentConfig(
-                    tools=[types.Tool(google_search=types.GoogleSearch())],
-                    temperature=0.1,
-                ),
-            )
-            if resp and resp.text:
-                cleaned = resp.text.replace("**", "").strip()
-                if len(cleaned) > 20 and ("주소" in cleaned or "영업시간" in cleaned):
-                    return cleaned, ""
-        except Exception as e:
-            err_logs.append(f"[{m_name}] {str(e)[:60]}")
-            continue
+    if snippets:
+        extract_prompt = (
+            f"아래 검색 결과에서 '{store_name}'의 도로명 주소, 영업시간(브레이크타임·라스트오더), 정기 휴무일, 전화번호를 추출해 아래 4줄 형식으로만 출력해.\n"
+            f"- 휴무일이 없으면 '없음 (연중무휴)', 확인 안 되는 항목만 '방문 전 확인 필요'로 적어.\n"
+            f"📍 주소: {fallback_addr or ''}\n"
+            f"⏰ 영업시간: \n"
+            f"🗓️ 휴무일: \n"
+            f"📞 전화번호: {fallback_tel}\n\n"
+            f"[검색 결과]\n" + "\n".join(snippets)[:4000]
+        )
+        for m_name in ordered_models[:2]:
+            try:
+                resp = client.models.generate_content(
+                    model=m_name,
+                    contents=extract_prompt,
+                    config=types.GenerateContentConfig(temperature=0.1),
+                )
+                if resp and resp.text and "주소" in resp.text:
+                    return resp.text.replace("**", "").strip(), ""
+            except Exception as e:
+                err_logs.append(f"[{m_name}] {str(e)[:60]}")
+                continue
+    else:
+        query_prompt = (
+            f"구글 검색으로 대한민국 식당 '{store_name}'의 도로명 주소, 영업시간, 정기 휴무일, 전화번호를 찾아 아래 4줄 형식으로만 출력해:\n"
+            f"📍 주소: \n"
+            f"⏰ 영업시간: \n"
+            f"🗓️ 휴무일: \n"
+            f"📞 전화번호: "
+        )
+        for m_name in ordered_models[:2]:
+            try:
+                resp = client.models.generate_content(
+                    model=m_name,
+                    contents=query_prompt,
+                    config=types.GenerateContentConfig(
+                        tools=[types.Tool(google_search=types.GoogleSearch())],
+                        temperature=0.1,
+                    ),
+                )
+                if resp and resp.text and "주소" in resp.text:
+                    return resp.text.replace("**", "").strip(), ""
+            except Exception as e:
+                err_logs.append(f"[{m_name}] {str(e)[:60]}")
+                continue
+
+    # Gemini 무료 할당량(429)이 모두 소진된 경우에도 카카오맵/웹 검색에서 확보한 최소 정보 반환
+    if fallback_addr or web_hours:
+        return (
+            f"📍 주소: {fallback_addr or '방문 전 확인 필요'}\n"
+            f"⏰ 영업시간: {web_hours or '방문 전 확인 필요'}\n"
+            f"🗓️ 휴무일: {web_offday or '방문 전 확인 필요'}\n"
+            f"📞 전화번호: {fallback_tel}"
+        ), ""
 
     return "", " / ".join(err_logs[:3])
 
