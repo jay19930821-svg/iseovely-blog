@@ -273,7 +273,7 @@ ISSUE_FORMAT_RULES = (
 )
 
 # ==========================================
-# 탭 3 전용: 깔끔 체크리스트·리뷰형 맛집/카페 후기 프롬프트 (사리 스타일 구조)
+# 탭 3 전용: 깔끔 체크리스트·리뷰형 맛집/카페 후기 프롬프트 (사리 스타일 · 본문 공백 제외 1,300자 이상)
 # ==========================================
 FOOD_SARI_SYSTEM_PROMPT = (
     "너는 군더더기 없이 깔끔하고 신뢰감 있는 네이버 맛집·카페 리뷰 블로거야.\n"
@@ -301,18 +301,18 @@ FOOD_SARI_SYSTEM_PROMPT = (
     "   [지역명 + 핵심 카테고리(예: 디저트 맛집/고기집/파스타 맛집)]로 유명한 [상호명]입니다\n\n"
     "3. [📌 방문계기]:\n"
     "   소제목 단독 줄: 📌 방문계기\n"
-    "   왜 이 곳을 찾게 됐는지 2~3문장으로 자연스럽게 적기 ('~찾는데 [상호명]이 나오지 뭐예요' 같은 현실감 있는 표현 활용 가능).\n\n"
+    "   왜 이 곳을 찾게 됐는지, 방문 전 어떤 점이 궁금하고 기대됐는지 3~4문장으로 자연스럽게 적기 ('~찾는데 [상호명]이 나오지 뭐예요' 같은 현실감 있는 표현 활용 가능).\n\n"
     "4. [📍 위치]:\n"
     "   소제목 단독 줄: 📍 위치\n"
-    "   주변 위치·접근성 특징을 확인된 정보 선에서 1~2줄로 간단히 적은 뒤, 단독 줄에 '[지도 첨부 위치]' 라고 표시해 줘.\n\n"
+    "   주변 위치·접근성 특징과 찾아가는 느낌을 확인된 정보 선에서 2~3줄로 적은 뒤, 단독 줄에 '[지도 첨부 위치]' 라고 표시해 줘.\n\n"
     "5. [🍽 가게 분위기 & 특징]:\n"
     "   소제목 단독 줄: 🍽 가게 분위기 & 특징\n"
-    "   해당하는 외관·인테리어·매장 사진([사진 N])을 넣고, 아래처럼 '라벨: 내용' 형식으로 3~4줄 깔끔하게 정리해 줘 (사진·입력에 확인되는 항목만 작성):\n"
+    "   해당하는 외관·인테리어·매장 사진([사진 N])을 넣고, 아래처럼 '라벨: 내용' 형식으로 4줄 내외로 깔끔하게 정리해 줘 (사진·입력에 확인되는 항목만 작성):\n"
     "   분위기: (실제 사진·입력에서 보이는 조명·톤·분위기)\n"
     "   인테리어 특징: (눈에 띄는 가구·소품·테이블 구조)\n"
     "   좌석 구성: (테라스/단체석/홀 좌석 등 확인된 것만)\n"
     "   손님/웨이팅: (입력된 내용 있을 때만 작성, 없으면 생략)\n"
-    "   그 아래에 짧은 실제 방문 인상 2~3문장을 자연스러운 줄바꿈으로 덧붙여 줘.\n\n"
+    "   그 아래에 실제 공간감·조명·매장 첫인상을 4~5문장으로 자연스러운 줄바꿈과 함께 충실히 덧붙여 줘.\n\n"
     "6. [메뉴 & 음식 리뷰]:\n"
     "   카페·디저트·베이커리면 '☕️ 메뉴 & 음식 리뷰', 일반 식당이면 '🍽️ 메뉴 & 음식 리뷰'로 단독 줄 소제목을 적어.\n"
     "   메뉴판·음식 사진([사진 N])들을 순서에 맞게 배치하면서 아래 구조를 지켜:\n"
@@ -320,11 +320,12 @@ FOOD_SARI_SYSTEM_PROMPT = (
     "   ✔️ [메뉴명 또는 카테고리] (가격이 확인되면 괄호 표기)\n"
     "   세부 메뉴가 여러 개면 '/' 로 구분하고, 가장 만족스러웠던 메뉴 뒤에 '(추천)'을 붙여.\n\n"
     "   메뉴 특징\n"
-    "   ✔️ [메뉴명 1] : 맛·식감·조합을 한눈에 보이게 1줄 요약\n"
-    "   ✔️ [메뉴명 2] : 맛·식감·조합을 한눈에 보이게 1줄 요약\n"
+    "   ✔️ [메뉴명 1] : 비주얼·맛·식감·조합 특징을 한눈에 보이게 1~2줄로 구체적으로 요약\n"
+    "   ✔️ [메뉴명 2] : 비주얼·맛·식감·조합 특징을 한눈에 보이게 1~2줄로 구체적으로 요약\n"
     "   (주문·사진 속 메뉴 수만큼 작성)\n\n"
-    "   그 아래에 2~4개의 짧은 문단으로 직접 먹어본 솔직한 맛 후기, '최애는 <<메뉴명>>!' 같은 취향 픽, "
-    "선물세트·포장·리뷰 이벤트 등 사용자가 적은 추가 정보(있을 때만)를 깔끔하게 풀어 써 줘.\n\n"
+    "   그 아래에 4~5개의 짧은 문단으로 직접 먹어본 솔직한 맛 후기(첫입 인상, 식감·풍미·간 밸런스, 곁들여 먹는 팁), "
+    "'최애는 <<메뉴명>>!' 같은 취향 픽, 어떤 사람·상황(데이트/친구 모임/가족 외식 등)에 어울리는지, 재방문 의사 및 "
+    "사용자가 적은 추가 정보(선물세트·포장·리뷰 이벤트 등, 있을 때만)를 풍성하고 담백하게 풀어 써 줘.\n\n"
     "7. [오늘의 총평 + 추천 결론]:\n"
     "   오늘의 총평, [상호명]은\n"
     "   ✅ (분위기·위치 관련 핵심 장점 1)\n"
@@ -334,7 +335,7 @@ FOOD_SARI_SYSTEM_PROMPT = (
     "   [상호명] 추천?\n"
     "   추천\n\n"
     "8. [분량·사진·태그]:\n"
-    "   - 전체 분량: 공백 제외 900자 ~ 1,300자 (깔끔하고 밀도 있게 작성).\n"
+    "   - ★최소 분량 엄수★: 제목 추천 2줄과 '==='를 제외한 본문만으로도 공백 제외 최소 1,350자 이상 (권장 1,450자 ~ 1,750자) 분량을 반드시 채워 작성해! 절대 1,300자 미만으로 짧게 끝내지 말고, 각 메뉴와 공간에 대한 디테일한 감상·실용 팁을 충분히 담아 밀도 있게 구성해.\n"
     "   - 첨부된 실제 사진 [첨부 사진 1번]~[첨부 사진 N번]을 보고 실제 모습과 일치하게 [사진 1]~[사진 N]을 섹션마다 골고루 배치해 줘.\n"
     "   - 원고 맨 끝에 체험단/협찬 문구가 입력된 경우에만 자연스럽게 반영하고, 별도 출처 표기 없이 '추천'으로 본문을 깔끔하게 끝낸 뒤 "
     "바로 다음 줄 '===TAGS===' 아래에 지역명+맛집+메뉴 관련 태그 30개를 쉼표로 구분해 출력해."
@@ -1552,7 +1553,7 @@ with left_col:
     elif cur_mode == "issue":
         st.markdown('<div class="mode-banner-issue">🔥 현재 모드: [연예인 이슈·근황 전용 · 공백 제외 900자 이하 컴팩트] — 사건·방송 핵심 요약, 대중 반응 중심으로 간결하게 작성합니다.</div>', unsafe_allow_html=True)
     else:
-        st.markdown('<div class="mode-banner-food">🍽️ 현재 모드: [맛집 후기 자동화 · 깔끔 체크리스트 리뷰형] — 상단 정보 카드 + 방문계기 + 분위기 요약 + 메뉴 ✔️ 리뷰 + 총평·추천? 구성</div>', unsafe_allow_html=True)
+        st.markdown('<div class="mode-banner-food">🍽️ 현재 모드: [맛집 후기 자동화 · 깔끔 체크리스트 리뷰형 · 본문 공백 제외 1,300자 이상] — 상단 정보 카드 + 방문계기 + 분위기 요약 + 메뉴 ✔️ 리뷰 + 총평·추천? 구성</div>', unsafe_allow_html=True)
 
     style_choice = st.selectbox(
         "0. 적용할 블로그 문체 스타일 선택 (탭 1은 패션 스타일, 탭 3은 깔끔 체크리스트 리뷰형 자동 적용)",
@@ -1950,13 +1951,13 @@ with left_col:
             key="food_guide"
         )
 
-        if st.button("🍽️ [맛집 모드] 업로드한 사진으로 깔끔 리뷰형 원고 & 사진 보정 생성", type="primary", use_container_width=True, key="btn_gen_food"):
+        if st.button("🍽️ [맛집 모드] 업로드한 사진으로 깔끔 리뷰형 원고 (1,300자 이상) & 사진 보정 생성", type="primary", use_container_width=True, key="btn_gen_food"):
             if not uploaded_food_files:
                 st.warning("맛집 사진을 1장 이상 업로드해 주세요!")
             elif not store_name_input.strip():
                 st.warning("식당 상호명 & 지역을 입력해 주세요!")
             else:
-                with st.spinner(f"매장 정보 확인 및 업로드된 사진 {len(uploaded_food_files)}장 보정 · 깔끔 리뷰형 원고 작성 중..."):
+                with st.spinner(f"매장 정보 확인 및 사진 {len(uploaded_food_files)}장 보정 · 본문 1,300자 이상 리뷰 원고 작성 중..."):
                     try:
                         final_store_meta = store_meta_input.strip()
                         if not final_store_meta:
@@ -1978,20 +1979,36 @@ with left_col:
                                 th.thumbnail((512, 512))
                                 food_thumbs.append(th)
 
+                        def parse_food_resp(resp_txt, fallback_tags=""):
+                            if "===TAGS===" in resp_txt:
+                                b_part, t_part = resp_txt.split("===TAGS===", 1)
+                                tags_list = [t.strip().lstrip("#") for t in t_part.split(",") if t.strip()][:30]
+                                tags_out = ", ".join(dict.fromkeys(tags_list))
+                            else:
+                                b_part = resp_txt
+                                tags_out = fallback_tags
+                            body_out = format_food_sari_spacing(b_part.strip())
+                            plain_out = strip_all_markers(body_out)
+                            total_len = len(re.sub(r"\s+", "", plain_out))
+                            body_part_only = plain_out.split("===", 1)[1] if "===" in plain_out else plain_out
+                            body_only_len = len(re.sub(r"\s+", "", body_part_only))
+                            return body_out, plain_out, tags_out, total_len, body_only_len
+
                         img_cnt = len(food_img_bytes)
                         sys_prompt = FOOD_SARI_SYSTEM_PROMPT
                         meta_block = final_store_meta if final_store_meta else "정보 미확인 (임의로 추측하지 말고 방문 전 확인 필요 안내)"
                         prompt_txt = (
-                            f"[맛집·카페 깔끔 체크리스트 리뷰형 작성 지시사항]\n"
+                            f"[맛집·카페 깔끔 체크리스트 리뷰형 작성 지시사항 — 본문 공백 제외 1,300자 이상 필수]\n"
                             f"1. 상호명 및 지역: {store_name_input.strip()}\n"
                             f"2. 확인된 매장 정보(상단 정보 카드에 정확히 반영, 없는 정보 지어내지 말 것):\n{meta_block}\n"
                             f"3. 주문 메뉴 & 가격/특징: {menu_info_input.strip() or '첨부된 사진 속 실제 보이는 메뉴 참고 (가격 미확인 시 가격 생략)'}\n"
                             f"4. 방문 계기·주차·분위기·가이드라인: {food_guideline_input.strip() or '실제 사진과 매장 정보를 바탕으로 담백하고 솔직한 방문 후기 작성'}\n"
                             f"5. 첨부된 실제 사진 {img_cnt}장([첨부 사진 1번]~[첨부 사진 {img_cnt}번])을 직접 보고 실제 외관·분위기·메뉴·음식 모습에 맞춰 "
                             f"[사진 1]~[사진 {img_cnt}]까지 순서대로 배치해 줘. 사진에 없거나 입력되지 않은 요소는 절대 지어내지 마.\n"
-                            f"6. 반드시 '상단 정보 카드 → 2줄 소개 → 📌 방문계기 → 📍 위치 (+ [지도 첨부 위치]) → 🍽 가게 분위기 & 특징 (라벨: 내용 + 짧은 인상) → "
-                            f"☕️/🍽️ 메뉴 & 음식 리뷰 (주문한 메뉴 ✔️ / 메뉴 특징 ✔️ + 솔직 후기) → 오늘의 총평 (✅ 4줄) → [상호명] 추천? / 추천' 순서를 지켜 작성해 줘.\n"
-                            f"7. 공백 제외 900~1,300자 분량, '===' 이후 바로 본문 시작, 마지막 줄 '===TAGS===' 아래 지역명+맛집+메뉴 태그 30개를 쉼표로 구분해 출력해 줘.\n"
+                            f"6. 반드시 '상단 정보 카드 → 2줄 소개 → 📌 방문계기 → 📍 위치 (+ [지도 첨부 위치]) → 🍽 가게 분위기 & 특징 (라벨: 내용 + 4~5문장 인상) → "
+                            f"☕️/🍽️ 메뉴 & 음식 리뷰 (주문한 메뉴 ✔️ / 메뉴 특징 ✔️ + 4~5문단 솔직 후기) → 오늘의 총평 (✅ 4줄) → [상호명] 추천? / 추천' 순서를 지켜 작성해 줘.\n"
+                            f"7. [분량 엄수] 제목 추천 2줄과 '==='를 제외한 본문만으로도 '공백 제외 최소 1,350자 이상(권장 1,450~1,750자)'이 되게 풍성하고 밀도 있게 작성해 줘! "
+                            f"절대 1,300자 미만으로 짧게 끝내지 마. 마지막 줄 '===TAGS===' 아래 지역명+맛집+메뉴 태그 30개를 쉼표로 구분해 출력해 줘.\n"
                         )
 
                         contents = [prompt_txt]
@@ -2000,21 +2017,44 @@ with left_col:
                             contents.append(th)
 
                         full_resp = generate_with_gemini(contents, sys_prompt)
+                        body_clean, plain_clean, tags_clean, c_len, body_only_len = parse_food_resp(full_resp)
 
-                        if "===TAGS===" in full_resp:
-                            b_part, t_part = full_resp.split("===TAGS===", 1)
-                            body_clean = format_food_sari_spacing(b_part.strip())
-                            tags_list = [t.strip().lstrip("#") for t in t_part.split(",") if t.strip()][:30]
-                            tags_clean = ", ".join(dict.fromkeys(tags_list))
+                        # 본문(제목 제외)이 공백 제외 1,300자 미만이면 최대 2회 자동 보강 재요청
+                        expand_try = 0
+                        while body_only_len < 1300 and expand_try < 2:
+                            expand_try += 1
+                            shortage = max(250, 1500 - body_only_len)
+                            expand_prompt = (
+                                f"아래 맛집 리뷰 초안의 본문 분량(제목 추천 2줄·'===' 제외)이 현재 공백 제외 {body_only_len}자입니다.\n"
+                                f"제목 추천 2줄과 '==='를 제외한 본문만으로도 공백 제외 1,450자 ~ 1,750자(최소 1,300자 이상)가 되도록 약 {shortage}자 이상 더 풍성하게 보강해 전체 원고를 다시 작성해 줘.\n"
+                                f"[보강 규칙]\n"
+                                f"1. 기존 포맷(제목 추천 2줄 → === → 상단 정보 카드 → 2줄 소개 → 📌 방문계기 → 📍 위치 → 🍽 가게 분위기 & 특징 → ☕️/🍽️ 메뉴 & 음식 리뷰 → 오늘의 총평 → 추천? / 추천)과 [사진 N], [지도 첨부 위치]를 그대로 유지해.\n"
+                                f"2. 초안·입력에 없는 사실(가짜 가격, 가짜 주차비, 가짜 웨이팅, 가짜 라스트오더 등)은 절대 지어내지 마!\n"
+                                f"3. 대신 방문 계기와 기대감, 공간·조명·플레이팅 인상, 각 메뉴의 식감·향·간·조합·먹는 팁, 추천 방문 상황(데이트/친구 모임/가족 외식 등), 재방문 의사 디테일을 자연스럽게 보강해 분량을 채워 줘.\n"
+                                f"4. 마지막에 '===TAGS===' 아래 태그 30개를 쉼표로 구분해 함께 출력해.\n\n"
+                                f"[보강할 초안]\n{body_clean}"
+                            )
+                            try:
+                                exp_resp = generate_with_gemini([expand_prompt], sys_prompt)
+                                exp_body, exp_plain, exp_tags, exp_total, exp_body_len = parse_food_resp(exp_resp, fallback_tags=tags_clean)
+                                if exp_body_len > body_only_len:
+                                    body_clean, plain_clean, tags_clean, c_len, body_only_len = (
+                                        exp_body, exp_plain, exp_tags, exp_total, exp_body_len
+                                    )
+                            except Exception:
+                                break
+
+                        if body_only_len < 1300:
+                            st.session_state["food_len_notice"] = (
+                                f"자동 보강 시도 후에도 API 한도·응답 영향으로 본문 공백 제외 {body_only_len}자로 저장되었습니다. "
+                                f"잠시 후 다시 생성하면 1,300자 이상으로 보강됩니다."
+                            )
                         else:
-                            body_clean = format_food_sari_spacing(full_resp.strip())
-                            tags_clean = ""
+                            st.session_state.pop("food_len_notice", None)
 
-                        plain_clean = strip_all_markers(body_clean)
-                        c_len = len(re.sub(r"\s+", "", plain_clean))
                         ts_str = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
                         title_clean = store_name_input.strip()
-                        label_str = f"{ts_str[:15]}_[맛집]_{title_clean[:24]} [보정사진 {img_cnt}장 · 공백제외 {c_len}자]"
+                        label_str = f"{ts_str[:15]}_[맛집]_{title_clean[:24]} [보정사진 {img_cnt}장 · 본문 {body_only_len}자]"
 
                         st.session_state[mode_archive_key].insert(0, {
                             "id": ts_str,
@@ -2026,6 +2066,7 @@ with left_col:
                             "tags": tags_clean,
                             "images": food_img_bytes,
                             "char_count": c_len,
+                            "body_char_count": body_only_len,
                         })
                         st.session_state[mode_sel_key] = 0
                         st.rerun()
@@ -2077,12 +2118,17 @@ with left_col:
         else:
             st.caption("※ 이 기사/링크에서는 추출 가능한 본문 이미지가 없었습니다.")
 
-        preview_desc = (
-            f"공백 제외 {cur_item['char_count']}자 · 깔끔 체크리스트 리뷰형"
-            if cur_mode == "food"
-            else f"공백 제외 {cur_item['char_count']}자 · 3색 파스텔 음영 & 컬러/인용구 적용"
-        )
+        if cur_mode == "food":
+            b_cnt = cur_item.get("body_char_count", cur_item["char_count"])
+            preview_desc = f"본문 공백 제외 {b_cnt}자 (제목 포함 {cur_item['char_count']}자) · 깔끔 체크리스트 리뷰형"
+        else:
+            preview_desc = f"공백 제외 {cur_item['char_count']}자 · 3색 파스텔 음영 & 컬러/인용구 적용"
         st.markdown(f"**3. 완성된 원고 본문 ({preview_desc})**")
+
+        if cur_mode == "food":
+            notice_msg = st.session_state.pop("food_len_notice", "")
+            if notice_msg:
+                st.warning(notice_msg)
 
         act_c1, act_c2 = st.columns(2)
         with act_c1:
