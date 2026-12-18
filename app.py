@@ -272,26 +272,75 @@ ISSUE_FORMAT_RULES = (
     "맨 마지막 줄에는 원문에 출처가 있으면 '출처- (원문 출처)'를, 없으면 정확히 '출처-' 만 단독 줄로 적고, 바로 다음 줄 '===TAGS===' 아래에 인물·이슈·방송 관련 검색 태그 30개를 쉼표로 구분해 출력해."
 )
 
-FOOD_FORMAT_RULES = (
-    "\n\n[🍽️ 맛집 후기 자동화 모드 전용 규칙 · 통합검색 SEO 최적화 · 3색 심플 음영 서식]\n"
-    "1. [네이버 상위 5% 맛집 리뷰 황금 글자 수 준수 (공백 제외 1,200~1,800자)]: "
-    "체류시간과 저장(지도 클릭)을 높이는 알차고 생생한 '공백 제외 1,200자 ~ 1,800자' 분량으로 작성해!\n"
-    "2. [자기소개 금지 & 맨 위 SEO 최적화 맛집 제목 2가지 추천]: "
-    "자기소개 인사말 절대 금지! 맨 첫 줄부터 아래 형식으로 제목 2가지만 먼저 제시해 줘:\n"
-    "   [제목 추천 1 - 이서블리 맛집 후킹형] (지역명 + 상호명 + 시그니처 메뉴/식감 강조 + 이모지 🍽️✨)\n"
-    "   [제목 추천 2 - 통합검색 상위노출 SEO형] (반드시 지역역/동네+상호명 메인 키워드를 맨 첫머리에 배치하고, 대표메뉴·모임/데이트 등 연관 키워드 2~3개를 자연스럽게 조합한 제목. 동일 단어 반복 금지)\n"
-    "   그 다음 줄에 '===' 를 적고 바로 본문 첫 문장을 시작해.\n"
-    "3. [업로드된 실제 맛집 사진 100% 정밀 묘사 및 순서 배치]: "
-    "첨부된 실제 사진([첨부 사진 1번]~[첨부 사진 N번])을 눈으로 직접 보고, 외관·인테리어·메뉴판·기본찬·메인 음식 비주얼·클로즈업 먹방 컷 순서에 맞춰 "
-    "[사진 1]~[사진 N]을 3~5줄 글과 번갈아 모두 배치해! 사진에 없는 메뉴나 인테리어를 지어내지 마.\n"
-    "4. [체계적인 맛집 정보 구성 — 위치·영업시간·휴무일 필수 반영]: "
-    "① '#1. 위치 및 영업정보 📍' 섹션에 제공된 [매장 정보(주소·영업시간·정기 휴무일)]를 정확하게 정리해 넣고(제공되지 않은 시간·휴무일은 절대 지어내지 말 것), "
-    "② 매장 분위기 & 좌석 구성, ③ 주문 메뉴 & 실제 맛·식감·양 디테일 후기, ④ 재방문 의사 & 추천 대상(데이트, 가족모임, 회식 등) 순으로 구성해.\n"
-    + COMMON_RICH_FORMAT_RULES +
-    "8. [협찬/가이드라인 문구 & 맨 마지막 출처 표기 + 태그 30개]: "
-    "입력된 체험단/협찬 가이드라인 필수 키워드나 공정위 문구가 있다면 자연스럽게 반영하고, "
-    "맨 마지막 줄에는 '출처-' 를 단독 줄로 적은 뒤 바로 다음 줄 '===TAGS===' 아래에 지역명+맛집+메뉴 관련 태그 30개를 쉼표로 구분해 출력해."
+# ==========================================
+# 탭 3 전용: 깔끔 체크리스트·리뷰형 맛집/카페 후기 프롬프트 (사리 스타일 구조)
+# ==========================================
+FOOD_SARI_SYSTEM_PROMPT = (
+    "너는 군더더기 없이 깔끔하고 신뢰감 있는 네이버 맛집·카페 리뷰 블로거야.\n"
+    "과한 이모지 남발이나 느끼한 미사여구, 알록달록한 형광펜 도배, 자기소개 인사말 없이, "
+    "독자가 위치·분위기·메뉴 특징·추천 여부를 한눈에 스캔할 수 있는 실용적이고 담백한 후기 톤('~입니다', '~더라구요', '~지 뭐예요', '~였어요', '~같아요', '~싶더라구요!?')으로 작성해.\n\n"
+    "[🚨 절대 금지 규칙]\n"
+    "- 다른 블로거 닉네임, 타 매장 이름, 자기소개('안녕하세요 OOO입니다') 절대 금지.\n"
+    "- '#1.', '✍️ 마무리 총평' 같은 딱딱한 AI 넘버링 패턴 절대 금지.\n"
+    "- 마크다운 기호(**, ##, *) 절대 금지.\n"
+    "- ★팩트 엄수★: 제공된 매장 정보와 사진, 사용자 입력 내용에 없는 정보(주차비, 라스트오더 시간, 웨이팅 유무, 지하철 도보 시간, 가격, 포장·배달 가능 여부, 테라스석 등)는 절대 추측하거나 지어내지 마!\n"
+    "- ★서식 절제★: 3색 형광펜 도배 금지! 강조가 꼭 필요한 핵심 한두 곳(최애 메뉴 등)에만 '<<강조할 단어>>'(볼드) 또는 '[[짧은 핵심]]'(연노랑 음영, 글 전체 2개 이내)만 아주 절제해서 써.\n\n"
+    "[🍽️ 탭 3 필수 구성 포맷 (순서 100% 준수)]\n"
+    "1. [맨 위 제목 추천 2가지]:\n"
+    "   [제목 추천 1 - 리뷰 후킹형] ([상황/방문포인트] [지역명] [업종 맛집] [상호명], 추천?)\n"
+    "   [제목 추천 2 - 통합검색 상위노출 SEO형] (메인 키워드[지역명+상호명]를 맨 앞에 두고 대표 메뉴·상황 키워드 2~3개를 자연스럽게 조합)\n"
+    "   다음 줄에 '===' 를 적고 본문을 시작해.\n\n"
+    "2. [상단 매장 정보 카드 + 2줄 소개 (인사말 없이 바로 시작)]:\n"
+    "   📍 위치 : (제공된 도로명 주소)\n"
+    "   ⏰ 운영 시간 : (제공된 영업시간)\n"
+    "   마지막 주문 : (제공된 라스트오더가 있을 때만 작성, 없으면 이 줄 생략)\n"
+    "   🗓️ 정기 휴무 : (제공된 휴무일 그대로 — 없으면 '없음 (연중무휴)', 있으면 정확한 요일)\n"
+    "   📞 전화번호 : (제공된 전화번호, 없으면 생략)\n"
+    "   🚗 주차 : (입력/확인된 주차 정보, 없으면 '방문 전 확인 필요')\n\n"
+    "   오늘 소개할 곳은\n"
+    "   [지역명 + 핵심 카테고리(예: 디저트 맛집/고기집/파스타 맛집)]로 유명한 [상호명]입니다\n\n"
+    "3. [📌 방문계기]:\n"
+    "   소제목 단독 줄: 📌 방문계기\n"
+    "   왜 이 곳을 찾게 됐는지 2~3문장으로 자연스럽게 적기 ('~찾는데 [상호명]이 나오지 뭐예요' 같은 현실감 있는 표현 활용 가능).\n\n"
+    "4. [📍 위치]:\n"
+    "   소제목 단독 줄: 📍 위치\n"
+    "   주변 위치·접근성 특징을 확인된 정보 선에서 1~2줄로 간단히 적은 뒤, 단독 줄에 '[지도 첨부 위치]' 라고 표시해 줘.\n\n"
+    "5. [🍽 가게 분위기 & 특징]:\n"
+    "   소제목 단독 줄: 🍽 가게 분위기 & 특징\n"
+    "   해당하는 외관·인테리어·매장 사진([사진 N])을 넣고, 아래처럼 '라벨: 내용' 형식으로 3~4줄 깔끔하게 정리해 줘 (사진·입력에 확인되는 항목만 작성):\n"
+    "   분위기: (실제 사진·입력에서 보이는 조명·톤·분위기)\n"
+    "   인테리어 특징: (눈에 띄는 가구·소품·테이블 구조)\n"
+    "   좌석 구성: (테라스/단체석/홀 좌석 등 확인된 것만)\n"
+    "   손님/웨이팅: (입력된 내용 있을 때만 작성, 없으면 생략)\n"
+    "   그 아래에 짧은 실제 방문 인상 2~3문장을 자연스러운 줄바꿈으로 덧붙여 줘.\n\n"
+    "6. [메뉴 & 음식 리뷰]:\n"
+    "   카페·디저트·베이커리면 '☕️ 메뉴 & 음식 리뷰', 일반 식당이면 '🍽️ 메뉴 & 음식 리뷰'로 단독 줄 소제목을 적어.\n"
+    "   메뉴판·음식 사진([사진 N])들을 순서에 맞게 배치하면서 아래 구조를 지켜:\n"
+    "   주문한 메뉴\n"
+    "   ✔️ [메뉴명 또는 카테고리] (가격이 확인되면 괄호 표기)\n"
+    "   세부 메뉴가 여러 개면 '/' 로 구분하고, 가장 만족스러웠던 메뉴 뒤에 '(추천)'을 붙여.\n\n"
+    "   메뉴 특징\n"
+    "   ✔️ [메뉴명 1] : 맛·식감·조합을 한눈에 보이게 1줄 요약\n"
+    "   ✔️ [메뉴명 2] : 맛·식감·조합을 한눈에 보이게 1줄 요약\n"
+    "   (주문·사진 속 메뉴 수만큼 작성)\n\n"
+    "   그 아래에 2~4개의 짧은 문단으로 직접 먹어본 솔직한 맛 후기, '최애는 <<메뉴명>>!' 같은 취향 픽, "
+    "선물세트·포장·리뷰 이벤트 등 사용자가 적은 추가 정보(있을 때만)를 깔끔하게 풀어 써 줘.\n\n"
+    "7. [오늘의 총평 + 추천 결론]:\n"
+    "   오늘의 총평, [상호명]은\n"
+    "   ✅ (분위기·위치 관련 핵심 장점 1)\n"
+    "   ✅ (메뉴·맛 관련 핵심 장점 2)\n"
+    "   ✅ (추천 상황·이용 팁 장점 3)\n"
+    "   ✅ (재방문·시그니처 요약 4)\n\n"
+    "   [상호명] 추천?\n"
+    "   추천\n\n"
+    "8. [분량·사진·태그]:\n"
+    "   - 전체 분량: 공백 제외 900자 ~ 1,300자 (깔끔하고 밀도 있게 작성).\n"
+    "   - 첨부된 실제 사진 [첨부 사진 1번]~[첨부 사진 N번]을 보고 실제 모습과 일치하게 [사진 1]~[사진 N]을 섹션마다 골고루 배치해 줘.\n"
+    "   - 원고 맨 끝에 체험단/협찬 문구가 입력된 경우에만 자연스럽게 반영하고, 별도 출처 표기 없이 '추천'으로 본문을 깔끔하게 끝낸 뒤 "
+    "바로 다음 줄 '===TAGS===' 아래에 지역명+맛집+메뉴 관련 태그 30개를 쉼표로 구분해 출력해."
 )
+
+FOOD_FORMAT_RULES = FOOD_SARI_SYSTEM_PROMPT
 
 # ==========================================
 # 텍스트 포맷팅 및 HTML 클립보드 변환 유틸
@@ -457,6 +506,71 @@ def format_mobile_paragraph_spacing(raw_body):
     cleaned_lines.append(source_line if source_line else "출처-")
     return "\n".join(cleaned_lines).strip()
 
+def format_food_sari_spacing(raw_body):
+    """탭 3 전용 포맷터: 체크리스트(✔️, ✅)와 라벨:내용 줄을 깨뜨리지 않고 깔끔한 문단 호흡 유지"""
+    fixed_body = fix_broken_inline_tags(raw_body)
+    lines = fixed_body.split("\n")
+    source_line = ""
+    cleaned_lines = []
+
+    section_heading_prefixes = (
+        "📌 방문계기", "📍 위치", "🍽 가게 분위기", "🍽️ 가게 분위기",
+        "☕️ 메뉴", "☕ 메뉴", "🍽️ 메뉴", "🍽 메뉴", "오늘의 총평"
+    )
+    meta_prefixes = (
+        "📍 위치 :", "📍 위치:", "📍 주소 :", "📍 주소:",
+        "⏰ 운영 시간", "⏰ 영업시간", "마지막 주문",
+        "🗓️ 정기 휴무", "🗓️ 휴무일", "📞 전화번호", "🚗 주차"
+    )
+
+    for line in lines:
+        stripped = re.sub(r" {2,}", " ", line.strip())
+        if stripped.startswith(("출처-", "출처:", "출처 -", "출처 :")):
+            clean_src = re.sub(r"^출처\s*[-:]\s*", "출처- ", stripped).strip()
+            source_line = "" if clean_src == "출처-" else clean_src
+            continue
+        if stripped == "":
+            if cleaned_lines and cleaned_lines[-1] != "":
+                cleaned_lines.append("")
+            continue
+        if stripped.startswith("[제목 추천"):
+            cleaned_lines.append(stripped)
+        elif stripped in ("---", "==="):
+            if cleaned_lines and cleaned_lines[-1] != "":
+                cleaned_lines.append("")
+            cleaned_lines.append(stripped)
+            cleaned_lines.append("")
+        elif stripped.startswith(meta_prefixes):
+            cleaned_lines.append(stripped)
+        elif stripped.startswith(section_heading_prefixes):
+            if cleaned_lines and cleaned_lines[-1] != "":
+                cleaned_lines.append("")
+            cleaned_lines.append(stripped)
+            cleaned_lines.append("")
+        elif stripped in ("주문한 메뉴", "메뉴 특징"):
+            if cleaned_lines and cleaned_lines[-1] != "":
+                cleaned_lines.append("")
+            cleaned_lines.append(stripped)
+        elif stripped.startswith(("[사진", "[지도")):
+            if cleaned_lines and cleaned_lines[-1] != "":
+                cleaned_lines.append("")
+            cleaned_lines.append(stripped)
+            cleaned_lines.append("")
+        elif stripped.endswith("추천?"):
+            if cleaned_lines and cleaned_lines[-1] != "":
+                cleaned_lines.append("")
+            cleaned_lines.append(stripped)
+        else:
+            cleaned_lines.append(stripped)
+
+    while cleaned_lines and cleaned_lines[-1] == "":
+        cleaned_lines.pop()
+
+    if source_line:
+        cleaned_lines.append("")
+        cleaned_lines.append(source_line)
+    return "\n".join(cleaned_lines).strip()
+
 def render_inline_highlights(escaped_text):
     text = re.sub(
         r"(?<!&)#([가-힣a-zA-Z0-9_]+)",
@@ -523,6 +637,60 @@ def build_naver_html(plain_text):
             html_parts.append("<p><br></p>")
         else:
             html_parts.append(f'<p style="font-size: 15px; font-weight: normal; margin: 2px 0;">{styled_line}</p>')
+    html_parts.append("</div>")
+    return "".join(html_parts)
+
+def build_food_sari_html(plain_text):
+    """탭 3 전용 HTML: 깔끔한 정보 카드, 라벨 볼드, ✔️/✅ 리스트, 오늘의 총평 + 추천? 강조"""
+    lines = plain_text.split("\n")
+    html_parts = [
+        '<div style="font-family: \'Noto Sans KR\', \'맑은 고딕\', sans-serif; '
+        'font-size: 15px; font-weight: normal; line-height: 1.85; color: #333333; text-align: left;">'
+    ]
+    meta_prefixes = (
+        "📍 위치 :", "📍 위치:", "📍 주소 :", "📍 주소:",
+        "⏰ 운영 시간", "⏰ 영업시간", "마지막 주문",
+        "🗓️ 정기 휴무", "🗓️ 휴무일", "📞 전화번호", "🚗 주차"
+    )
+    heading_prefixes = (
+        "📌 방문계기", "📍 위치", "🍽 가게 분위기", "🍽️ 가게 분위기",
+        "☕️ 메뉴", "☕ 메뉴", "🍽️ 메뉴", "🍽 메뉴", "오늘의 총평"
+    )
+
+    for line in lines:
+        stripped = line.strip()
+        escaped = html.escape(stripped)
+        styled_line = render_inline_highlights(escaped)
+
+        if stripped.startswith("출처-"):
+            html_parts.append(f'<p style="font-size: 11pt; color: #666666; margin-top: 16px;">{escaped}</p>')
+        elif stripped.startswith("[제목 추천"):
+            html_parts.append(f'<p style="font-size: 16px; font-weight: 700; color: #1E3A8A; background-color: #EFF6FF; padding: 6px 10px; margin: 4px 0;">{escaped}</p>')
+        elif stripped in ("---", "==="):
+            html_parts.append('<hr style="border: 0; border-top: 1px solid #E5E7EB; margin: 20px auto; width: 45%;">')
+        elif stripped.startswith(meta_prefixes) and ":" in escaped:
+            lbl, val = escaped.split(":", 1)
+            html_parts.append(f'<p style="font-size: 15px; margin: 4px 0;"><strong style="color: #111111;">{lbl.strip()} :</strong> {val.strip()}</p>')
+        elif stripped.startswith(heading_prefixes):
+            sub_clean = strip_all_markers(escaped)
+            html_parts.append(f'<p style="font-size: 18px; font-weight: 700; color: #111111; margin-top: 20px; margin-bottom: 8px;">{sub_clean}</p>')
+        elif stripped in ("주문한 메뉴", "메뉴 특징"):
+            html_parts.append(f'<p style="font-size: 16px; font-weight: 700; color: #222222; margin-top: 14px; margin-bottom: 6px;">{escaped}</p>')
+        elif stripped.startswith(("[사진", "[지도")):
+            html_parts.append(f'<p style="font-size: 14px; font-weight: 700; color: #03C75A; margin: 12px 0;">{escaped}</p>')
+        elif stripped.startswith(("✔️", "✅")):
+            html_parts.append(f'<p style="font-size: 15px; margin: 4px 0; color: #222222;">{styled_line}</p>')
+        elif stripped.endswith("추천?"):
+            html_parts.append(f'<p style="font-size: 16px; font-weight: 700; color: #111111; margin-top: 20px; margin-bottom: 2px;">{escaped}</p>')
+        elif stripped in ("추천", "추천!", "강력 추천", "재방문 추천"):
+            html_parts.append(f'<p style="font-size: 17px; font-weight: 700; color: #03C75A; margin-top: 2px; margin-bottom: 10px;">{escaped}</p>')
+        elif "http" not in stripped and re.match(r"^[가-힣A-Za-z0-9\s/·]{1,12}\s*:\s*.+$", stripped) and ":" in escaped:
+            lbl, val = styled_line.split(":", 1)
+            html_parts.append(f'<p style="font-size: 15px; margin: 3px 0;"><strong style="color: #111111;">{lbl.strip()}:</strong> {val.strip()}</p>')
+        elif stripped == "":
+            html_parts.append("<p><br></p>")
+        else:
+            html_parts.append(f'<p style="font-size: 15px; margin: 3px 0;">{styled_line}</p>')
     html_parts.append("</div>")
     return "".join(html_parts)
 
@@ -776,7 +944,6 @@ def fetch_fashion_blogs_top20():
         if norm_u in seen_urls:
             return False
 
-        # 오래된 연도 게시글 필터링 (발행일이 확인되고 60일 초과한 과거 글 제외)
         date_prefix = ""
         sort_ts = now.timestamp()
         if pub_dt is not None:
@@ -803,7 +970,7 @@ def fetch_fashion_blogs_top20():
         })
         return True
 
-    # 1단계: 다음(Daum) 블로그 검색 최신순(sort=recency) + 최근 1주/1개월(period=w/m) 수집
+    # 1단계: 다음(Daum) 블로그 검색 최신순(sort=recency) + 최근 1개월(period=m) 수집
     daum_queries = [
         f"연예인 공항패션 {cur_year}",
         f"연예인 사복패션 {season_kw}",
@@ -865,12 +1032,11 @@ def fetch_fashion_blogs_top20():
         except Exception:
             continue
 
-    # 최신 발행일 순 정렬 후 상위 20개 반환
     candidates.sort(key=lambda x: x["sort_ts"], reverse=True)
     return [{"source": c["source"], "title": c["title"], "url": c["url"]} for c in candidates[:20]]
 
 def extract_blog_text_and_photos(raw_url):
-    """직통 HTML + r.jina.ai 마크다운 병행 추출로 본문과 고화질 사진(최대 15장) 100% 확보"""
+    """직통 HTML + r.jina.ai 마크다운 병행 추출로 본문과 고화질 사진(최대 15장) 확보"""
     url = normalize_target_url(raw_url)
     final_url, page_html = fetch_html_smart(url)
 
@@ -959,7 +1125,6 @@ def extract_blog_text_and_photos(raw_url):
     page_title = "연예인 패션·이슈 기사"
     body_res = ""
 
-    # 경로 A: 직통 HTML 파싱
     if page_html:
         og_title = re.search(r'(?:property|name)=["\']og:title["\'][^>]*content=["\']([^"\']+)["\']', page_html, re.IGNORECASE)
         if og_title:
@@ -1047,7 +1212,6 @@ def extract_blog_text_and_photos(raw_url):
         lines = [line.strip() for line in html.unescape(text_only).splitlines() if line.strip()]
         body_res = "\n".join(lines)[:12000]
 
-    # 경로 B: 본문이 부족하거나, 네이버 블로그에서 지연 로딩으로 사진이 1장 이하만 잡혔을 때 r.jina.ai 렌더링 결과에서 나머지 사진 15장까지 추가 수집
     if len(body_res.strip()) < 80 or ("blog.naver.com" in url and len(saved_images_bytes) <= 1):
         try:
             md_text = fetch_via_jina_reader(url)
@@ -1182,7 +1346,7 @@ def fetch_restaurant_info_via_gemini(store_name):
             req = urllib.request.Request(
                 bing_rss,
                 headers={
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
                     "Accept-Language": "ko-KR,ko;q=0.9",
                 }
             )
@@ -1207,14 +1371,14 @@ def fetch_restaurant_info_via_gemini(store_name):
         except Exception:
             continue
 
-    # 3단계: Gemini 보조 추출 (종료된 gemini-2.5-flash 제외, 스니펫이 있으면 일반 추출로 한도 절약)
+    # 3단계: Gemini 보조 추출 (종료된 2.5-flash/2.5-pro 제외, 스니펫이 있으면 일반 추출로 한도 절약)
     preferred = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.5-pro-preview"]
     available_models = []
     try:
         for m in client.models.list():
             m_id = getattr(m, "name", "").replace("models/", "")
             methods = getattr(m, "supported_actions", []) or getattr(m, "supported_generation_methods", [])
-            if m_id and "gemini" in m_id and "2.5-flash" not in m_id and "embed" not in m_id and "imagen" not in m_id and "veo" not in m_id:
+            if m_id and "gemini" in m_id and "2.5-flash" not in m_id and "2.5-pro" not in m_id and "embed" not in m_id and "imagen" not in m_id and "veo" not in m_id:
                 if not methods or "generateContent" in methods:
                     available_models.append(m_id)
     except Exception:
@@ -1270,7 +1434,6 @@ def fetch_restaurant_info_via_gemini(store_name):
                 err_logs.append(f"[{m_name}] {str(e)[:60]}")
                 continue
 
-    # Gemini 무료 할당량(429)이 모두 소진된 경우에도 카카오맵/웹 검색에서 확보한 최소 정보 반환
     if fallback_addr or web_hours:
         return (
             f"📍 주소: {fallback_addr or '방문 전 확인 필요'}\n"
@@ -1389,10 +1552,10 @@ with left_col:
     elif cur_mode == "issue":
         st.markdown('<div class="mode-banner-issue">🔥 현재 모드: [연예인 이슈·근황 전용 · 공백 제외 900자 이하 컴팩트] — 사건·방송 핵심 요약, 대중 반응 중심으로 간결하게 작성합니다.</div>', unsafe_allow_html=True)
     else:
-        st.markdown('<div class="mode-banner-food">🍽️ 현재 모드: [맛집 후기 자동화 전용] — 직접 찍은 사진 분석 + 주소·영업시간·휴무일 자동 검색 + 체험단 가이드라인 반영</div>', unsafe_allow_html=True)
+        st.markdown('<div class="mode-banner-food">🍽️ 현재 모드: [맛집 후기 자동화 · 깔끔 체크리스트 리뷰형] — 상단 정보 카드 + 방문계기 + 분위기 요약 + 메뉴 ✔️ 리뷰 + 총평·추천? 구성</div>', unsafe_allow_html=True)
 
     style_choice = st.selectbox(
-        "0. 적용할 블로그 문체 스타일 선택 (탭 1은 이서블리 고단가 패션 스타일 자동 적용)",
+        "0. 적용할 블로그 문체 스타일 선택 (탭 1은 패션 스타일, 탭 3은 깔끔 체크리스트 리뷰형 자동 적용)",
         list(DEFAULT_STYLES.keys()),
         key=f"style_sel_{cur_mode}"
     )
@@ -1749,7 +1912,7 @@ with left_col:
         with f_col1:
             store_name_input = st.text_input("식당 상호명 & 지역 (필수)", placeholder="예: 부평 투파인드피터 / 신중동 럭키족발", key="food_store")
         with f_col2:
-            menu_info_input = st.text_input("주문한 메뉴 & 가격/특징", placeholder="예: 참나무 장작 바베큐 족발, 오복쟁반막국수", key="food_menu")
+            menu_info_input = st.text_input("주문한 메뉴 & 가격/특징", placeholder="예: 바베큐 족발(46,000원), 쟁반막국수 / 추천 메뉴 표시", key="food_menu")
 
         meta_h1, meta_h2 = st.columns([2.5, 1.5])
         with meta_h1:
@@ -1781,19 +1944,19 @@ with left_col:
         st.session_state["food_store_meta"] = store_meta_input
 
         food_guideline_input = st.text_area(
-            "협찬/체험단 가이드라인 또는 강조할 맛 포인트 (선택사항)",
+            "방문 계기 · 주차 · 분위기 · 체험단 가이드라인 (선택사항)",
             height=80,
-            placeholder="예: 네이버 영수증 리뷰 시 살얼음 막걸리 무료 증정 이벤트 강조, 데이트 코스로 추천하는 분위기 강조",
+            placeholder="예: 근처 유료주차장 이용 / 주말 데이트로 방문 / 최애는 치즈 코코넛 휘낭시에 / 영수증 리뷰 이벤트 강조",
             key="food_guide"
         )
 
-        if st.button("🍽️ [맛집 모드] 업로드한 사진으로 맛집 리뷰 원고 & 사진 보정 일괄 생성", type="primary", use_container_width=True, key="btn_gen_food"):
+        if st.button("🍽️ [맛집 모드] 업로드한 사진으로 깔끔 리뷰형 원고 & 사진 보정 생성", type="primary", use_container_width=True, key="btn_gen_food"):
             if not uploaded_food_files:
                 st.warning("맛집 사진을 1장 이상 업로드해 주세요!")
             elif not store_name_input.strip():
                 st.warning("식당 상호명 & 지역을 입력해 주세요!")
             else:
-                with st.spinner(f"매장 정보 확인 및 업로드된 사진 {len(uploaded_food_files)}장 보정 · 맛집 리뷰 작성 중..."):
+                with st.spinner(f"매장 정보 확인 및 업로드된 사진 {len(uploaded_food_files)}장 보정 · 깔끔 리뷰형 원고 작성 중..."):
                     try:
                         final_store_meta = store_meta_input.strip()
                         if not final_store_meta:
@@ -1816,20 +1979,19 @@ with left_col:
                                 food_thumbs.append(th)
 
                         img_cnt = len(food_img_bytes)
-                        sys_prompt = DEFAULT_STYLES[style_choice] + FOOD_FORMAT_RULES
-                        meta_block = final_store_meta if final_store_meta else "정보 미확인 (임의로 추측하지 말고 방문 전 네이버 플레이스 확인 안내)"
+                        sys_prompt = FOOD_SARI_SYSTEM_PROMPT
+                        meta_block = final_store_meta if final_store_meta else "정보 미확인 (임의로 추측하지 말고 방문 전 확인 필요 안내)"
                         prompt_txt = (
-                            f"[맛집 후기 작성 지시사항]\n"
+                            f"[맛집·카페 깔끔 체크리스트 리뷰형 작성 지시사항]\n"
                             f"1. 상호명 및 지역: {store_name_input.strip()}\n"
-                            f"2. 확인된 매장 정보(주소·영업시간·휴무일 — 반드시 '#1. 위치 및 영업정보 📍' 섹션에 정확히 기재):\n{meta_block}\n"
-                            f"3. 주문 메뉴 및 특징: {menu_info_input.strip() or '첨부된 사진 속 메뉴 참고'}\n"
-                            f"4. 추가 강조/가이드라인: {food_guideline_input.strip() or '실제 방문 후기 톤으로 생생하게 작성'}\n"
-                            f"5. 첨부된 실제 사진 {img_cnt}장([첨부 사진 1번]~[첨부 사진 {img_cnt}번])의 순서와 실제 음식·매장 모습을 정확히 일치시켜 "
-                            f"[사진 1]~[사진 {img_cnt}]까지 본문 3~5줄마다 하나도 빠짐없이 배치해 줘! "
-                            f"특히 검색 미리보기를 위해 가장 먹음직스러운 대표 컷을 [사진 1]로 우선 배치해!\n"
-                            f"6. [제목 추천 2]는 지역+상호명 메인 키워드를 맨 첫머리에 배치하고 연관 키워드 2~3개를 조합하며, 도입부와 소제목에도 키워드를 자연스럽게 반영해!\n"
-                            f"7. 공백 제외 1,200~1,800자 분량, 한 줄 20자 이내 줄바꿈, 3색 파스텔 형광펜([[ ]], [b[ ]b], [p[ ]p]) 적용, "
-                            f"마지막 줄 '출처-' 및 '===TAGS===' 아래 맛집 태그 30개를 출력해 줘.\n"
+                            f"2. 확인된 매장 정보(상단 정보 카드에 정확히 반영, 없는 정보 지어내지 말 것):\n{meta_block}\n"
+                            f"3. 주문 메뉴 & 가격/특징: {menu_info_input.strip() or '첨부된 사진 속 실제 보이는 메뉴 참고 (가격 미확인 시 가격 생략)'}\n"
+                            f"4. 방문 계기·주차·분위기·가이드라인: {food_guideline_input.strip() or '실제 사진과 매장 정보를 바탕으로 담백하고 솔직한 방문 후기 작성'}\n"
+                            f"5. 첨부된 실제 사진 {img_cnt}장([첨부 사진 1번]~[첨부 사진 {img_cnt}번])을 직접 보고 실제 외관·분위기·메뉴·음식 모습에 맞춰 "
+                            f"[사진 1]~[사진 {img_cnt}]까지 순서대로 배치해 줘. 사진에 없거나 입력되지 않은 요소는 절대 지어내지 마.\n"
+                            f"6. 반드시 '상단 정보 카드 → 2줄 소개 → 📌 방문계기 → 📍 위치 (+ [지도 첨부 위치]) → 🍽 가게 분위기 & 특징 (라벨: 내용 + 짧은 인상) → "
+                            f"☕️/🍽️ 메뉴 & 음식 리뷰 (주문한 메뉴 ✔️ / 메뉴 특징 ✔️ + 솔직 후기) → 오늘의 총평 (✅ 4줄) → [상호명] 추천? / 추천' 순서를 지켜 작성해 줘.\n"
+                            f"7. 공백 제외 900~1,300자 분량, '===' 이후 바로 본문 시작, 마지막 줄 '===TAGS===' 아래 지역명+맛집+메뉴 태그 30개를 쉼표로 구분해 출력해 줘.\n"
                         )
 
                         contents = [prompt_txt]
@@ -1841,11 +2003,11 @@ with left_col:
 
                         if "===TAGS===" in full_resp:
                             b_part, t_part = full_resp.split("===TAGS===", 1)
-                            body_clean = format_mobile_paragraph_spacing(b_part.strip())
+                            body_clean = format_food_sari_spacing(b_part.strip())
                             tags_list = [t.strip().lstrip("#") for t in t_part.split(",") if t.strip()][:30]
                             tags_clean = ", ".join(dict.fromkeys(tags_list))
                         else:
-                            body_clean = format_mobile_paragraph_spacing(full_resp.strip())
+                            body_clean = format_food_sari_spacing(full_resp.strip())
                             tags_clean = ""
 
                         plain_clean = strip_all_markers(body_clean)
@@ -1859,7 +2021,7 @@ with left_col:
                             "label": label_str,
                             "title": title_clean,
                             "body": body_clean,
-                            "html": build_naver_html(body_clean),
+                            "html": build_food_sari_html(body_clean),
                             "plain": plain_clean,
                             "tags": tags_clean,
                             "images": food_img_bytes,
@@ -1902,7 +2064,6 @@ with left_col:
         cur_item = st.session_state[mode_archive_key][sel_idx]
         item_uid = cur_item["id"]
 
-        # 크롤링 및 가공된 사진 바로 보기 갤러리
         st.markdown(f"**🖼️ 크롤링 및 보정 완료된 고화질 사진 ({len(cur_item['images'])}장)**")
         if cur_item["images"]:
             with st.container(border=True):
@@ -1916,7 +2077,12 @@ with left_col:
         else:
             st.caption("※ 이 기사/링크에서는 추출 가능한 본문 이미지가 없었습니다.")
 
-        st.markdown(f"**3. 완성된 원고 본문 (공백 제외 {cur_item['char_count']}자 · 3색 파스텔 음영 & 컬러/인용구 적용)**")
+        preview_desc = (
+            f"공백 제외 {cur_item['char_count']}자 · 깔끔 체크리스트 리뷰형"
+            if cur_mode == "food"
+            else f"공백 제외 {cur_item['char_count']}자 · 3색 파스텔 음영 & 컬러/인용구 적용"
+        )
+        st.markdown(f"**3. 완성된 원고 본문 ({preview_desc})**")
 
         act_c1, act_c2 = st.columns(2)
         with act_c1:
