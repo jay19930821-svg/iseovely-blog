@@ -273,7 +273,7 @@ ISSUE_FORMAT_RULES = (
 )
 
 # ==========================================
-# 탭 3 전용: 깔끔 체크리스트·리뷰형 맛집/카페 후기 프롬프트 (사리 스타일 · 본문 공백 제외 1,300자 이상)
+# 탭 3 전용: 깔끔 체크리스트·리뷰형 맛집/카페 후기 프롬프트 (표준 띄어쓰기 + 시원한 문단 나누기 + 본문 1,300자 이상)
 # ==========================================
 FOOD_SARI_SYSTEM_PROMPT = (
     "너는 군더더기 없이 깔끔하고 신뢰감 있는 네이버 맛집·카페 리뷰 블로거야.\n"
@@ -285,12 +285,17 @@ FOOD_SARI_SYSTEM_PROMPT = (
     "- 마크다운 기호(**, ##, *) 절대 금지.\n"
     "- ★팩트 엄수★: 제공된 매장 정보와 사진, 사용자 입력 내용에 없는 정보(주차비, 라스트오더 시간, 웨이팅 유무, 지하철 도보 시간, 가격, 포장·배달 가능 여부, 테라스석 등)는 절대 추측하거나 지어내지 마!\n"
     "- ★서식 절제★: 3색 형광펜 도배 금지! 강조가 꼭 필요한 핵심 한두 곳(최애 메뉴 등)에만 '<<강조할 단어>>'(볼드) 또는 '[[짧은 핵심]]'(연노랑 음영, 글 전체 2개 이내)만 아주 절제해서 써.\n\n"
+    "[✍️ 맞춤법·띄어쓰기·문단 가독성 절대 규칙 (매우 중요)]\n"
+    "- 모든 문장은 국립국어원 표준 띄어쓰기를 정확히 지켜 작성해! (조사는 붙여 쓰고, 의존명사 '수, 것, 편, 때, 곳, 분, 중, 줄, 만큼'과 보조용언 '~할 수 있다', '~인 것 같다', '~기 마련', '~먹어 본' 등은 반드시 띄어 써. 쉼표·마침표·물음표 뒤에도 반드시 한 칸 띄어 써.)\n"
+    "- ★문장 중간 어색한 줄바꿈 절대 금지★: '먹기\\n좋은', '마무리할\\n수 있었습니다', '맛을\\n자랑합니다'처럼 문장이 끝나지 않았는데 엔터를 치지 마! 일반 설명 문장은 무조건 한 문장을 온전히 한 줄 안에 끝까지 써.\n"
+    "- ★시원한 문단 나누기★: 일반 설명 섹션(방문계기, 위치, 분위기 인상, 음식 후기)에서는 **1문장(아주 짧은 문장은 최대 2문장)마다 반드시 빈 줄을 한 줄 넣어** 한눈에 편하게 읽히게 구성해! 3문장 이상을 빈 줄 없이 붙여 쓰지 마.\n"
+    "- '✔️', '✅' 체크리스트 항목과 '라벨: 내용' 요약 줄도 각각 끊어 쓰지 말고 한 줄로 깔끔하게 완성해.\n\n"
     "[🍽️ 탭 3 필수 구성 포맷 (순서 100% 준수)]\n"
     "1. [맨 위 제목 추천 2가지]:\n"
     "   [제목 추천 1 - 리뷰 후킹형] ([상황/방문포인트] [지역명] [업종 맛집] [상호명], 추천?)\n"
     "   [제목 추천 2 - 통합검색 상위노출 SEO형] (메인 키워드[지역명+상호명]를 맨 앞에 두고 대표 메뉴·상황 키워드 2~3개를 자연스럽게 조합)\n"
-    "   다음 줄에 '===' 를 적고 본문을 시작해.\n\n"
-    "2. [상단 매장 정보 카드 + 2줄 소개 (인사말 없이 바로 시작)]:\n"
+    "   다음 줄에 '===' 를 적고 빈 줄 하나를 넣은 뒤 본문을 시작해.\n\n"
+    "2. [상단 매장 정보 카드 + 3줄 소개 (인사말 없이 바로 시작)]:\n"
     "   📍 위치 : (제공된 도로명 주소)\n"
     "   ⏰ 운영 시간 : (제공된 영업시간)\n"
     "   마지막 주문 : (제공된 라스트오더가 있을 때만 작성, 없으면 이 줄 생략)\n"
@@ -298,21 +303,26 @@ FOOD_SARI_SYSTEM_PROMPT = (
     "   📞 전화번호 : (제공된 전화번호, 없으면 생략)\n"
     "   🚗 주차 : (입력/확인된 주차 정보, 없으면 '방문 전 확인 필요')\n\n"
     "   오늘 소개할 곳은\n"
-    "   [지역명 + 핵심 카테고리(예: 디저트 맛집/고기집/파스타 맛집)]로 유명한 [상호명]입니다\n\n"
+    "   [지역명 + 핵심 카테고리(예: 디저트 맛집/고기집/파스타 맛집)]로 유명한\n"
+    "   [상호명]입니다\n\n"
     "3. [📌 방문계기]:\n"
     "   소제목 단독 줄: 📌 방문계기\n"
-    "   왜 이 곳을 찾게 됐는지, 방문 전 어떤 점이 궁금하고 기대됐는지 3~4문장으로 자연스럽게 적기 ('~찾는데 [상호명]이 나오지 뭐예요' 같은 현실감 있는 표현 활용 가능).\n\n"
+    "   (빈 줄)\n"
+    "   왜 이곳을 찾게 됐는지, 방문 전 어떤 점이 궁금하고 기대됐는지 3~4문장으로 적되 각 문단 사이에 빈 줄을 넣어 줘.\n\n"
     "4. [📍 위치]:\n"
     "   소제목 단독 줄: 📍 위치\n"
-    "   주변 위치·접근성 특징과 찾아가는 느낌을 확인된 정보 선에서 2~3줄로 적은 뒤, 단독 줄에 '[지도 첨부 위치]' 라고 표시해 줘.\n\n"
+    "   (빈 줄)\n"
+    "   주변 위치·접근성 특징을 확인된 정보 선에서 2~3문장으로 적고(문장마다 빈 줄), 단독 줄에 '[지도 첨부 위치]' 라고 표시해 줘.\n\n"
     "5. [🍽 가게 분위기 & 특징]:\n"
     "   소제목 단독 줄: 🍽 가게 분위기 & 특징\n"
-    "   해당하는 외관·인테리어·매장 사진([사진 N])을 넣고, 아래처럼 '라벨: 내용' 형식으로 4줄 내외로 깔끔하게 정리해 줘 (사진·입력에 확인되는 항목만 작성):\n"
+    "   (빈 줄)\n"
+    "   해당하는 외관·인테리어·매장 사진([사진 N])을 넣고, 아래처럼 '라벨: 내용' 형식으로 3~4줄 깔끔하게 정리해 줘 (사진·입력에 확인되는 항목만 한 줄씩 작성):\n"
     "   분위기: (실제 사진·입력에서 보이는 조명·톤·분위기)\n"
     "   인테리어 특징: (눈에 띄는 가구·소품·테이블 구조)\n"
     "   좌석 구성: (테라스/단체석/홀 좌석 등 확인된 것만)\n"
     "   손님/웨이팅: (입력된 내용 있을 때만 작성, 없으면 생략)\n"
-    "   그 아래에 실제 공간감·조명·매장 첫인상을 4~5문장으로 자연스러운 줄바꿈과 함께 충실히 덧붙여 줘.\n\n"
+    "   (빈 줄)\n"
+    "   그 아래에 실제 공간감·조명·매장 첫인상을 4~5문장으로 작성하되 1문장마다 빈 줄을 넣어 시원하게 풀어 써 줘.\n\n"
     "6. [메뉴 & 음식 리뷰]:\n"
     "   카페·디저트·베이커리면 '☕️ 메뉴 & 음식 리뷰', 일반 식당이면 '🍽️ 메뉴 & 음식 리뷰'로 단독 줄 소제목을 적어.\n"
     "   메뉴판·음식 사진([사진 N])들을 순서에 맞게 배치하면서 아래 구조를 지켜:\n"
@@ -320,12 +330,12 @@ FOOD_SARI_SYSTEM_PROMPT = (
     "   ✔️ [메뉴명 또는 카테고리] (가격이 확인되면 괄호 표기)\n"
     "   세부 메뉴가 여러 개면 '/' 로 구분하고, 가장 만족스러웠던 메뉴 뒤에 '(추천)'을 붙여.\n\n"
     "   메뉴 특징\n"
-    "   ✔️ [메뉴명 1] : 비주얼·맛·식감·조합 특징을 한눈에 보이게 1~2줄로 구체적으로 요약\n"
-    "   ✔️ [메뉴명 2] : 비주얼·맛·식감·조합 특징을 한눈에 보이게 1~2줄로 구체적으로 요약\n"
-    "   (주문·사진 속 메뉴 수만큼 작성)\n\n"
-    "   그 아래에 4~5개의 짧은 문단으로 직접 먹어본 솔직한 맛 후기(첫입 인상, 식감·풍미·간 밸런스, 곁들여 먹는 팁), "
-    "'최애는 <<메뉴명>>!' 같은 취향 픽, 어떤 사람·상황(데이트/친구 모임/가족 외식 등)에 어울리는지, 재방문 의사 및 "
-    "사용자가 적은 추가 정보(선물세트·포장·리뷰 이벤트 등, 있을 때만)를 풍성하고 담백하게 풀어 써 줘.\n\n"
+    "   ✔️ [메뉴명 1] : 비주얼·맛·식감·조합 특징을 한 줄로 깔끔하게 요약\n"
+    "   ✔️ [메뉴명 2] : 비주얼·맛·식감·조합 특징을 한 줄로 깔끔하게 요약\n"
+    "   (주문·사진 속 메뉴 수만큼 작성, 각 항목 줄바꿈 없이 한 줄로 작성)\n\n"
+    "   그 아래에 4~6개의 짧은 문단(각 1문장~짧은 2문장, 문단 사이 빈 줄 필수)으로 직접 먹어본 솔직한 맛 후기"
+    "(첫입 인상, 식감·풍미·간 밸런스, 곁들여 먹는 팁), '최애는 <<메뉴명>>!' 같은 취향 픽, "
+    "어울리는 상황(데이트/친구 모임/가족 외식/혼밥 등), 재방문 의사 및 추가 정보(있을 때만)를 담백하게 써 줘.\n\n"
     "7. [오늘의 총평 + 추천 결론]:\n"
     "   오늘의 총평, [상호명]은\n"
     "   ✅ (분위기·위치 관련 핵심 장점 1)\n"
@@ -335,7 +345,7 @@ FOOD_SARI_SYSTEM_PROMPT = (
     "   [상호명] 추천?\n"
     "   추천\n\n"
     "8. [분량·사진·태그]:\n"
-    "   - ★최소 분량 엄수★: 제목 추천 2줄과 '==='를 제외한 본문만으로도 공백 제외 최소 1,350자 이상 (권장 1,450자 ~ 1,750자) 분량을 반드시 채워 작성해! 절대 1,300자 미만으로 짧게 끝내지 말고, 각 메뉴와 공간에 대한 디테일한 감상·실용 팁을 충분히 담아 밀도 있게 구성해.\n"
+    "   - ★최소 분량 엄수★: 제목 추천 2줄과 '==='를 제외한 본문만으로도 공백 제외 최소 1,350자 이상 (권장 1,450자 ~ 1,750자) 분량을 반드시 채워 작성해!\n"
     "   - 첨부된 실제 사진 [첨부 사진 1번]~[첨부 사진 N번]을 보고 실제 모습과 일치하게 [사진 1]~[사진 N]을 섹션마다 골고루 배치해 줘.\n"
     "   - 원고 맨 끝에 체험단/협찬 문구가 입력된 경우에만 자연스럽게 반영하고, 별도 출처 표기 없이 '추천'으로 본문을 깔끔하게 끝낸 뒤 "
     "바로 다음 줄 '===TAGS===' 아래에 지역명+맛집+메뉴 관련 태그 30개를 쉼표로 구분해 출력해."
@@ -507,62 +517,294 @@ def format_mobile_paragraph_spacing(raw_body):
     cleaned_lines.append(source_line if source_line else "출처-")
     return "\n".join(cleaned_lines).strip()
 
+def clean_food_korean_spacing(text):
+    """탭 3 전용 안전 띄어쓰기·문장부호·줄바꿈 정규화"""
+    s = text.replace("\u200b", "").replace("\ufeff", "").replace("\u200c", "").replace("\u200d", "")
+    s = s.replace("\u00a0", " ").replace("\t", " ")
+    s = re.sub(r"\r\n?", "\n", s)
+    # 한 줄에 붙어 나온 체크리스트/추천 결론 분리
+    s = re.sub(r"([^\n])\s*(✔️|✅)", r"\1\n\2", s)
+    s = re.sub(r"(추천\?)\s*(추천[!]?)", r"\1\n\2", s)
+    # 문장부호 뒤 누락된 띄어쓰기 보정 (URL·천단위 숫자·소수점 제외)
+    s = re.sub(r"([!?])([가-힣A-Za-z])", r"\1 \2", s)
+    s = re.sub(r"(?<=[^0-9\s.])\.([가-힣])", r". \1", s)
+    s = re.sub(r"(?<!\d),([가-힣A-Za-z])", r", \1", s)
+    # 시간 범위 및 괄호 앞 띄어쓰기 통일
+    s = re.sub(r"(\d{1,2}:\d{2})\s*[~-]\s*(\d{1,2}:\d{2})", r"\1 ~ \2", s)
+    s = re.sub(r"(\d{1,2}:\d{2})\(", r"\1 (", s)
+    # 의존명사·보조용언 흔한 붙여쓰기 안전 보정
+    s = re.sub(
+        r"(할|볼|갈|올|줄|될|쓸|알|먹을|즐길|찾을|느낄|누릴|받을|있을|없을|마실|담을|넣을|채울|나눌|고를|머물|들를|보낼|살릴|느껴볼|먹어볼|가볼|해볼|다녀올|마무리할|해결할|방문할|이용할|선택할|기대할|생각할|확인할)수",
+        r"\1 수",
+        s,
+    )
+    s = re.sub(r"(^|[\s,(])수(있|없)", r"\1수 \2", s, flags=re.MULTILINE)
+    s = re.sub(
+        r"(^|[\s,(])(있는|없는|좋은|같은|많은|적은|큰|작은|먹는|보는|가는|하는|먹을|마실|즐길|찾을)것",
+        r"\1\2 것",
+        s,
+        flags=re.MULTILINE,
+    )
+    s = re.sub(r"(^|[\s,(])것(같)", r"\1것 \2", s, flags=re.MULTILINE)
+    safe_pairs = [
+        ("먹기좋은", "먹기 좋은"),
+        ("가기좋은", "가기 좋은"),
+        ("찾기좋은", "찾기 좋은"),
+        ("즐기기좋은", "즐기기 좋은"),
+        ("곁들이기좋은", "곁들이기 좋은"),
+        ("가기편한", "가기 편한"),
+        ("부담없이", "부담 없이"),
+        ("눈치보이지", "눈치 보이지"),
+        ("한끼", "한 끼"),
+        ("좀더", "좀 더"),
+        ("손이가", "손이 가"),
+        ("마음에드는", "마음에 드는"),
+        ("잘어울리", "잘 어울리"),
+        ("잘어울려", "잘 어울려"),
+        ("잘맞", "잘 맞"),
+        ("자주찾", "자주 찾"),
+        ("꼭한번", "꼭 한 번"),
+        ("기분좋은", "기분 좋은"),
+    ]
+    for wrong, right in safe_pairs:
+        s = s.replace(wrong, right)
+    return "\n".join(re.sub(r" {2,}", " ", ln).strip() for ln in s.split("\n"))
+
+def split_and_group_food_prose(paragraph_text):
+    """탭 3 일반 문단을 1문장(아주 짧은 문장은 최대 2문장) 단위로 시원하게 분리"""
+    cleaned = re.sub(r" {2,}", " ", paragraph_text.strip())
+    if not cleaned:
+        return []
+    sents = [
+        p.strip()
+        for p in re.split(r"(?<=[^0-9\s.][.!?])\s+(?=[가-힣A-Za-z0-9“\"'(])", cleaned)
+        if p.strip()
+    ]
+    if len(sents) <= 1:
+        return [cleaned]
+    groups = []
+    cur = sents[0]
+    for nxt in sents[1:]:
+        if visible_len(cur) < 35 and visible_len(nxt) < 35 and (visible_len(cur) + visible_len(nxt) + 1) <= 60:
+            cur = f"{cur} {nxt}"
+        else:
+            groups.append(cur)
+            cur = nxt
+    groups.append(cur)
+    return groups
+
 def format_food_sari_spacing(raw_body):
-    """탭 3 전용 포맷터: 체크리스트(✔️, ✅)와 라벨:내용 줄을 깨뜨리지 않고 깔끔한 문단 호흡 유지"""
-    fixed_body = fix_broken_inline_tags(raw_body)
+    """탭 3 전용 포맷터: 띄어쓰기 정규화 + 어절 중간 줄바꿈 복원 + 1~2문장 단위 문단 분리"""
+    fixed_body = clean_food_korean_spacing(fix_broken_inline_tags(raw_body))
     lines = fixed_body.split("\n")
     source_line = ""
     cleaned_lines = []
+    prose_buf = []
+    last_kind = ""
+    in_intro_block = False
 
     section_heading_prefixes = (
         "📌 방문계기", "📍 위치", "🍽 가게 분위기", "🍽️ 가게 분위기",
-        "☕️ 메뉴", "☕ 메뉴", "🍽️ 메뉴", "🍽 메뉴", "오늘의 총평"
+        "☕️ 메뉴", "☕ 메뉴", "🍽️ 메뉴", "🍽 메뉴"
     )
     meta_prefixes = (
         "📍 위치 :", "📍 위치:", "📍 주소 :", "📍 주소:",
         "⏰ 운영 시간", "⏰ 영업시간", "마지막 주문",
         "🗓️ 정기 휴무", "🗓️ 휴무일", "📞 전화번호", "🚗 주차"
     )
+    addr_prefix_re = re.compile(
+        r"^(?:서울|경기|인천|부산|대구|대전|광주|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주)[가-힣]*\s+[가-힣0-9]+(?:구|군|시)"
+    )
+    label_line_re = re.compile(r"^[가-힣][가-힣A-Za-z0-9\s/·]{0,11}\s*:\s*.+$")
+    incomplete_end_chars = (
+        "기", "한", "는", "던", "할", "될", "볼", "줄", "을", "를", "의", "에",
+        "와", "과", "며", "고", "어", "아", "여", "서", "게", "로", "인", "된",
+        "운", "른", "큰", "작", "많", "적", "잘", "더", ",", "/"
+    )
 
-    for line in lines:
-        stripped = re.sub(r" {2,}", " ", line.strip())
+    def append_blank():
+        if cleaned_lines and cleaned_lines[-1] != "":
+            cleaned_lines.append("")
+
+    def flush_prose():
+        nonlocal prose_buf, last_kind
+        if not prose_buf:
+            return
+        merged = re.sub(r" {2,}", " ", " ".join(prose_buf).strip())
+        prose_buf = []
+        for para in split_and_group_food_prose(merged):
+            append_blank()
+            cleaned_lines.append(para)
+            append_blank()
+        last_kind = "prose"
+
+    def next_non_empty_line(cur_idx):
+        for j in range(cur_idx + 1, len(lines)):
+            cand = lines[j].strip()
+            if cand:
+                return cand
+        return ""
+
+    for idx, line in enumerate(lines):
+        stripped = line.strip()
         if stripped.startswith(("출처-", "출처:", "출처 -", "출처 :")):
+            flush_prose()
+            in_intro_block = False
             clean_src = re.sub(r"^출처\s*[-:]\s*", "출처- ", stripped).strip()
             source_line = "" if clean_src == "출처-" else clean_src
             continue
+
         if stripped == "":
-            if cleaned_lines and cleaned_lines[-1] != "":
-                cleaned_lines.append("")
+            flush_prose()
+            append_blank()
+            last_kind = "blank"
             continue
+
         if stripped.startswith("[제목 추천"):
+            flush_prose()
+            in_intro_block = False
             cleaned_lines.append(stripped)
-        elif stripped in ("---", "==="):
-            if cleaned_lines and cleaned_lines[-1] != "":
-                cleaned_lines.append("")
+            last_kind = "title"
+            continue
+
+        if stripped in ("---", "==="):
+            flush_prose()
+            in_intro_block = False
+            append_blank()
             cleaned_lines.append(stripped)
-            cleaned_lines.append("")
-        elif stripped.startswith(meta_prefixes):
+            append_blank()
+            last_kind = "rule"
+            continue
+
+        if stripped.startswith(meta_prefixes):
+            flush_prose()
+            in_intro_block = False
+            if last_kind != "meta":
+                append_blank()
+            if ":" in stripped:
+                lbl, val = stripped.split(":", 1)
+                stripped = f"{lbl.strip()} : {val.strip()}"
             cleaned_lines.append(stripped)
-        elif stripped.startswith(section_heading_prefixes):
-            if cleaned_lines and cleaned_lines[-1] != "":
-                cleaned_lines.append("")
+            last_kind = "meta"
+            continue
+
+        if stripped.startswith("오늘 소개할 곳은"):
+            flush_prose()
+            append_blank()
             cleaned_lines.append(stripped)
-            cleaned_lines.append("")
-        elif stripped in ("주문한 메뉴", "메뉴 특징"):
-            if cleaned_lines and cleaned_lines[-1] != "":
-                cleaned_lines.append("")
+            in_intro_block = True
+            last_kind = "intro"
+            continue
+
+        if in_intro_block:
             cleaned_lines.append(stripped)
-        elif stripped.startswith(("[사진", "[지도")):
-            if cleaned_lines and cleaned_lines[-1] != "":
-                cleaned_lines.append("")
+            if stripped.endswith(("입니다", "이에요", "예요", ".", "!", "?")):
+                append_blank()
+                in_intro_block = False
+            last_kind = "intro"
+            continue
+
+        if stripped.startswith(section_heading_prefixes):
+            flush_prose()
+            append_blank()
             cleaned_lines.append(stripped)
-            cleaned_lines.append("")
-        elif stripped.endswith("추천?"):
-            if cleaned_lines and cleaned_lines[-1] != "":
-                cleaned_lines.append("")
+            append_blank()
+            last_kind = "heading"
+            continue
+
+        nxt_ne = next_non_empty_line(idx)
+        if stripped.startswith("오늘의 총평") or (
+            nxt_ne.startswith("✅")
+            and len(stripped) <= 28
+            and stripped.endswith(("은", "는", "요", ":"))
+            and not stripped.startswith(("✅", "✔️"))
+        ):
+            flush_prose()
+            append_blank()
             cleaned_lines.append(stripped)
-        else:
+            last_kind = "total_header"
+            continue
+
+        if stripped in ("주문한 메뉴", "메뉴 특징"):
+            flush_prose()
+            append_blank()
             cleaned_lines.append(stripped)
+            last_kind = "sub_label"
+            continue
+
+        if stripped.startswith(("[사진", "[지도")):
+            flush_prose()
+            append_blank()
+            cleaned_lines.append(stripped)
+            append_blank()
+            last_kind = "marker"
+            continue
+
+        if stripped.startswith(("✔️", "✅")):
+            flush_prose()
+            if last_kind not in ("check", "sub_label", "total_header"):
+                append_blank()
+            if stripped.startswith("✔️") and ":" in stripped and not re.match(r"^✔️\s*\d{1,2}:\d{2}", stripped):
+                lbl, val = stripped.split(":", 1)
+                stripped = f"{lbl.strip()} : {val.strip()}"
+            cleaned_lines.append(stripped)
+            last_kind = "check"
+            continue
+
+        if stripped.endswith("추천?"):
+            flush_prose()
+            append_blank()
+            cleaned_lines.append(stripped)
+            last_kind = "rec_q"
+            continue
+
+        if stripped in ("추천", "추천!", "강력 추천", "재방문 추천") and last_kind == "rec_q":
+            cleaned_lines.append(stripped)
+            last_kind = "rec_a"
+            continue
+
+        if "http" not in stripped and label_line_re.match(stripped):
+            flush_prose()
+            if last_kind not in ("label", "marker", "heading"):
+                append_blank()
+            lbl, val = stripped.split(":", 1)
+            cleaned_lines.append(f"{lbl.strip()}: {val.strip()}")
+            last_kind = "label"
+            continue
+
+        if addr_prefix_re.match(stripped) and not stripped.endswith((".", "!", "?", "요", "다")):
+            flush_prose()
+            append_blank()
+            cleaned_lines.append(stripped)
+            append_blank()
+            last_kind = "addr"
+            continue
+
+        # 체크리스트·라벨 항목이 문장 중간에서 어색하게 끊겨 내려온 줄만 바로 윗줄에 복원
+        if (
+            last_kind in ("check", "label")
+            and not prose_buf
+            and cleaned_lines
+            and cleaned_lines[-1] != ""
+        ):
+            prev_plain = strip_all_markers(cleaned_lines[-1]).strip()
+            curr_plain = strip_all_markers(stripped).strip()
+            prev_incomplete = prev_plain and (
+                prev_plain[-1] in incomplete_end_chars
+                or not prev_plain.endswith((".", "!", "?", ")", "요", "다", "죠", "음", "함", "임"))
+            )
+            curr_is_fragment = (
+                len(curr_plain) <= 28
+                and not curr_plain.endswith((".", "!", "?", "요", "다", "죠"))
+            )
+            if prev_incomplete and (prev_plain[-1] in incomplete_end_chars or curr_is_fragment):
+                cleaned_lines[-1] = re.sub(r" {2,}", " ", f"{cleaned_lines[-1]} {stripped}")
+                continue
+
+        # 일반 본문 문장 버퍼에 누적 (어절 중간 줄바꿈 자동 연결)
+        prose_buf.append(stripped)
+
+    flush_prose()
 
     while cleaned_lines and cleaned_lines[-1] == "":
         cleaned_lines.pop()
@@ -642,11 +884,11 @@ def build_naver_html(plain_text):
     return "".join(html_parts)
 
 def build_food_sari_html(plain_text):
-    """탭 3 전용 HTML: 깔끔한 정보 카드, 라벨 볼드, ✔️/✅ 리스트, 오늘의 총평 + 추천? 강조"""
+    """탭 3 전용 HTML: 네이버 에디터 붙여넣기 시 줄간격·문단 간격·라벨 볼드 안정화"""
     lines = plain_text.split("\n")
     html_parts = [
         '<div style="font-family: \'Noto Sans KR\', \'맑은 고딕\', sans-serif; '
-        'font-size: 15px; font-weight: normal; line-height: 1.85; color: #333333; text-align: left;">'
+        'font-size: 15px; font-weight: normal; line-height: 1.9; color: #333333; text-align: left;">'
     ]
     meta_prefixes = (
         "📍 위치 :", "📍 위치:", "📍 주소 :", "📍 주소:",
@@ -655,43 +897,69 @@ def build_food_sari_html(plain_text):
     )
     heading_prefixes = (
         "📌 방문계기", "📍 위치", "🍽 가게 분위기", "🍽️ 가게 분위기",
-        "☕️ 메뉴", "☕ 메뉴", "🍽️ 메뉴", "🍽 메뉴", "오늘의 총평"
+        "☕️ 메뉴", "☕ 메뉴", "🍽️ 메뉴", "🍽 메뉴"
     )
+    label_line_re = re.compile(r"^[가-힣][가-힣A-Za-z0-9\s/·]{0,11}\s*:\s*.+$")
 
-    for line in lines:
+    def next_non_empty(i):
+        for j in range(i + 1, len(lines)):
+            c = lines[j].strip()
+            if c:
+                return c
+        return ""
+
+    for i, line in enumerate(lines):
         stripped = line.strip()
         escaped = html.escape(stripped)
         styled_line = render_inline_highlights(escaped)
+        nxt_ne = next_non_empty(i)
 
         if stripped.startswith("출처-"):
-            html_parts.append(f'<p style="font-size: 11pt; color: #666666; margin-top: 16px;">{escaped}</p>')
+            html_parts.append(f'<p style="font-size: 11pt; line-height: 1.8; color: #666666; margin: 14px 0 0 0;">{escaped}</p>')
         elif stripped.startswith("[제목 추천"):
-            html_parts.append(f'<p style="font-size: 16px; font-weight: 700; color: #1E3A8A; background-color: #EFF6FF; padding: 6px 10px; margin: 4px 0;">{escaped}</p>')
+            html_parts.append(f'<p style="font-size: 16px; line-height: 1.6; font-weight: 700; color: #1E3A8A; background-color: #EFF6FF; padding: 6px 10px; margin: 4px 0;">{escaped}</p>')
         elif stripped in ("---", "==="):
             html_parts.append('<hr style="border: 0; border-top: 1px solid #E5E7EB; margin: 20px auto; width: 45%;">')
         elif stripped.startswith(meta_prefixes) and ":" in escaped:
             lbl, val = escaped.split(":", 1)
-            html_parts.append(f'<p style="font-size: 15px; margin: 4px 0;"><strong style="color: #111111;">{lbl.strip()} :</strong> {val.strip()}</p>')
+            lbl_html = render_inline_highlights(lbl.strip())
+            val_html = render_inline_highlights(val.strip())
+            html_parts.append(f'<p style="font-size: 15px; line-height: 1.85; margin: 2px 0;"><strong style="color: #111111;">{lbl_html} :</strong> {val_html}</p>')
         elif stripped.startswith(heading_prefixes):
             sub_clean = strip_all_markers(escaped)
-            html_parts.append(f'<p style="font-size: 18px; font-weight: 700; color: #111111; margin-top: 20px; margin-bottom: 8px;">{sub_clean}</p>')
+            html_parts.append(f'<p style="font-size: 18px; line-height: 1.6; font-weight: 700; color: #111111; margin: 18px 0 4px 0;">{sub_clean}</p>')
+        elif stripped.startswith("오늘의 총평") or (
+            nxt_ne.startswith("✅")
+            and len(stripped) <= 28
+            and stripped.endswith(("은", "는", "요", ":"))
+            and not stripped.startswith(("✅", "✔️"))
+        ):
+            sub_clean = strip_all_markers(escaped)
+            html_parts.append(f'<p style="font-size: 16px; line-height: 1.7; font-weight: 700; color: #111111; margin: 14px 0 4px 0;">{sub_clean}</p>')
         elif stripped in ("주문한 메뉴", "메뉴 특징"):
-            html_parts.append(f'<p style="font-size: 16px; font-weight: 700; color: #222222; margin-top: 14px; margin-bottom: 6px;">{escaped}</p>')
+            html_parts.append(f'<p style="font-size: 16px; line-height: 1.7; font-weight: 700; color: #222222; margin: 12px 0 4px 0;">{escaped}</p>')
         elif stripped.startswith(("[사진", "[지도")):
-            html_parts.append(f'<p style="font-size: 14px; font-weight: 700; color: #03C75A; margin: 12px 0;">{escaped}</p>')
+            html_parts.append(f'<p style="font-size: 14px; line-height: 1.8; font-weight: 700; color: #03C75A; margin: 8px 0;">{escaped}</p>')
+        elif stripped.startswith("✔️") and ":" in escaped and not re.match(r"^✔️\s*\d{1,2}:\d{2}", stripped):
+            lbl, val = escaped.split(":", 1)
+            lbl_html = render_inline_highlights(lbl.strip())
+            val_html = render_inline_highlights(val.strip())
+            html_parts.append(f'<p style="font-size: 15px; line-height: 1.85; margin: 3px 0; color: #222222;"><strong style="color: #111111;">{lbl_html} :</strong> {val_html}</p>')
         elif stripped.startswith(("✔️", "✅")):
-            html_parts.append(f'<p style="font-size: 15px; margin: 4px 0; color: #222222;">{styled_line}</p>')
+            html_parts.append(f'<p style="font-size: 15px; line-height: 1.85; margin: 3px 0; color: #222222;">{styled_line}</p>')
         elif stripped.endswith("추천?"):
-            html_parts.append(f'<p style="font-size: 16px; font-weight: 700; color: #111111; margin-top: 20px; margin-bottom: 2px;">{escaped}</p>')
+            html_parts.append(f'<p style="font-size: 16px; line-height: 1.8; font-weight: 700; color: #111111; margin: 16px 0 2px 0;">{escaped}</p>')
         elif stripped in ("추천", "추천!", "강력 추천", "재방문 추천"):
-            html_parts.append(f'<p style="font-size: 17px; font-weight: 700; color: #03C75A; margin-top: 2px; margin-bottom: 10px;">{escaped}</p>')
-        elif "http" not in stripped and re.match(r"^[가-힣A-Za-z0-9\s/·]{1,12}\s*:\s*.+$", stripped) and ":" in escaped:
-            lbl, val = styled_line.split(":", 1)
-            html_parts.append(f'<p style="font-size: 15px; margin: 3px 0;"><strong style="color: #111111;">{lbl.strip()}:</strong> {val.strip()}</p>')
+            html_parts.append(f'<p style="font-size: 17px; line-height: 1.8; font-weight: 700; color: #03C75A; margin: 2px 0 10px 0;">{escaped}</p>')
+        elif "http" not in stripped and label_line_re.match(stripped) and ":" in escaped:
+            lbl, val = escaped.split(":", 1)
+            lbl_html = render_inline_highlights(lbl.strip())
+            val_html = render_inline_highlights(val.strip())
+            html_parts.append(f'<p style="font-size: 15px; line-height: 1.85; margin: 2px 0;"><strong style="color: #111111;">{lbl_html}:</strong> {val_html}</p>')
         elif stripped == "":
-            html_parts.append("<p><br></p>")
+            html_parts.append('<p style="font-size: 15px; line-height: 1.9; margin: 0;"><br></p>')
         else:
-            html_parts.append(f'<p style="font-size: 15px; margin: 3px 0;">{styled_line}</p>')
+            html_parts.append(f'<p style="font-size: 15px; line-height: 1.9; margin: 2px 0;">{styled_line}</p>')
     html_parts.append("</div>")
     return "".join(html_parts)
 
@@ -1553,7 +1821,7 @@ with left_col:
     elif cur_mode == "issue":
         st.markdown('<div class="mode-banner-issue">🔥 현재 모드: [연예인 이슈·근황 전용 · 공백 제외 900자 이하 컴팩트] — 사건·방송 핵심 요약, 대중 반응 중심으로 간결하게 작성합니다.</div>', unsafe_allow_html=True)
     else:
-        st.markdown('<div class="mode-banner-food">🍽️ 현재 모드: [맛집 후기 자동화 · 깔끔 체크리스트 리뷰형 · 본문 공백 제외 1,300자 이상] — 상단 정보 카드 + 방문계기 + 분위기 요약 + 메뉴 ✔️ 리뷰 + 총평·추천? 구성</div>', unsafe_allow_html=True)
+        st.markdown('<div class="mode-banner-food">🍽️ 현재 모드: [맛집 후기 자동화 · 깔끔 체크리스트 리뷰형 · 본문 공백 제외 1,300자 이상] — 표준 띄어쓰기 자동 보정 + 1~2문장 문단 분리 적용</div>', unsafe_allow_html=True)
 
     style_choice = st.selectbox(
         "0. 적용할 블로그 문체 스타일 선택 (탭 1은 패션 스타일, 탭 3은 깔끔 체크리스트 리뷰형 자동 적용)",
@@ -1998,16 +2266,17 @@ with left_col:
                         sys_prompt = FOOD_SARI_SYSTEM_PROMPT
                         meta_block = final_store_meta if final_store_meta else "정보 미확인 (임의로 추측하지 말고 방문 전 확인 필요 안내)"
                         prompt_txt = (
-                            f"[맛집·카페 깔끔 체크리스트 리뷰형 작성 지시사항 — 본문 공백 제외 1,300자 이상 필수]\n"
+                            f"[맛집·카페 깔끔 체크리스트 리뷰형 작성 지시사항 — 본문 공백 제외 1,300자 이상 · 표준 띄어쓰기·문단 분리]\n"
                             f"1. 상호명 및 지역: {store_name_input.strip()}\n"
                             f"2. 확인된 매장 정보(상단 정보 카드에 정확히 반영, 없는 정보 지어내지 말 것):\n{meta_block}\n"
                             f"3. 주문 메뉴 & 가격/특징: {menu_info_input.strip() or '첨부된 사진 속 실제 보이는 메뉴 참고 (가격 미확인 시 가격 생략)'}\n"
                             f"4. 방문 계기·주차·분위기·가이드라인: {food_guideline_input.strip() or '실제 사진과 매장 정보를 바탕으로 담백하고 솔직한 방문 후기 작성'}\n"
                             f"5. 첨부된 실제 사진 {img_cnt}장([첨부 사진 1번]~[첨부 사진 {img_cnt}번])을 직접 보고 실제 외관·분위기·메뉴·음식 모습에 맞춰 "
                             f"[사진 1]~[사진 {img_cnt}]까지 순서대로 배치해 줘. 사진에 없거나 입력되지 않은 요소는 절대 지어내지 마.\n"
-                            f"6. 반드시 '상단 정보 카드 → 2줄 소개 → 📌 방문계기 → 📍 위치 (+ [지도 첨부 위치]) → 🍽 가게 분위기 & 특징 (라벨: 내용 + 4~5문장 인상) → "
-                            f"☕️/🍽️ 메뉴 & 음식 리뷰 (주문한 메뉴 ✔️ / 메뉴 특징 ✔️ + 4~5문단 솔직 후기) → 오늘의 총평 (✅ 4줄) → [상호명] 추천? / 추천' 순서를 지켜 작성해 줘.\n"
-                            f"7. [분량 엄수] 제목 추천 2줄과 '==='를 제외한 본문만으로도 '공백 제외 최소 1,350자 이상(권장 1,450~1,750자)'이 되게 풍성하고 밀도 있게 작성해 줘! "
+                            f"6. 반드시 '상단 정보 카드 → 3줄 소개 → 📌 방문계기 → 📍 위치 (+ [지도 첨부 위치]) → 🍽 가게 분위기 & 특징 (라벨: 내용 + 4~5문장 인상) → "
+                            f"☕️/🍽️ 메뉴 & 음식 리뷰 (주문한 메뉴 ✔️ / 메뉴 특징 ✔️ + 4~6문단 솔직 후기) → 오늘의 총평 (✅ 4줄) → [상호명] 추천? / 추천' 순서를 지켜 작성해 줘.\n"
+                            f"7. [띄어쓰기·문단 가독성 엄수] 국립국어원 표준 띄어쓰기를 지키고, 어절 중간에서 줄바꿈하지 말며, 일반 설명 문장은 1문장(짧으면 최대 2문장)마다 반드시 빈 줄을 한 줄씩 넣어 시원하게 나눠 써 줘.\n"
+                            f"8. [분량 엄수] 제목 추천 2줄과 '==='를 제외한 본문만으로도 '공백 제외 최소 1,350자 이상(권장 1,450~1,750자)'이 되게 풍성하고 밀도 있게 작성해 줘! "
                             f"절대 1,300자 미만으로 짧게 끝내지 마. 마지막 줄 '===TAGS===' 아래 지역명+맛집+메뉴 태그 30개를 쉼표로 구분해 출력해 줘.\n"
                         )
 
@@ -2028,10 +2297,11 @@ with left_col:
                                 f"아래 맛집 리뷰 초안의 본문 분량(제목 추천 2줄·'===' 제외)이 현재 공백 제외 {body_only_len}자입니다.\n"
                                 f"제목 추천 2줄과 '==='를 제외한 본문만으로도 공백 제외 1,450자 ~ 1,750자(최소 1,300자 이상)가 되도록 약 {shortage}자 이상 더 풍성하게 보강해 전체 원고를 다시 작성해 줘.\n"
                                 f"[보강 규칙]\n"
-                                f"1. 기존 포맷(제목 추천 2줄 → === → 상단 정보 카드 → 2줄 소개 → 📌 방문계기 → 📍 위치 → 🍽 가게 분위기 & 특징 → ☕️/🍽️ 메뉴 & 음식 리뷰 → 오늘의 총평 → 추천? / 추천)과 [사진 N], [지도 첨부 위치]를 그대로 유지해.\n"
+                                f"1. 기존 포맷(제목 추천 2줄 → === → 상단 정보 카드 → 3줄 소개 → 📌 방문계기 → 📍 위치 → 🍽 가게 분위기 & 특징 → ☕️/🍽️ 메뉴 & 음식 리뷰 → 오늘의 총평 → 추천? / 추천)과 [사진 N], [지도 첨부 위치]를 그대로 유지해.\n"
                                 f"2. 초안·입력에 없는 사실(가짜 가격, 가짜 주차비, 가짜 웨이팅, 가짜 라스트오더 등)은 절대 지어내지 마!\n"
-                                f"3. 대신 방문 계기와 기대감, 공간·조명·플레이팅 인상, 각 메뉴의 식감·향·간·조합·먹는 팁, 추천 방문 상황(데이트/친구 모임/가족 외식 등), 재방문 의사 디테일을 자연스럽게 보강해 분량을 채워 줘.\n"
-                                f"4. 마지막에 '===TAGS===' 아래 태그 30개를 쉼표로 구분해 함께 출력해.\n\n"
+                                f"3. 대신 방문 계기와 기대감, 공간·조명·플레이팅 인상, 각 메뉴의 식감·향·간·조합·먹는 팁, 추천 방문 상황(데이트/친구 모임/가족 외식/혼밥 등), 재방문 의사 디테일을 자연스럽게 보강해 분량을 채워 줘.\n"
+                                f"4. 표준 띄어쓰기를 지키고, 어절 중간에서 줄바꿈하지 말며, 일반 문단은 1문장~짧은 2문장마다 반드시 빈 줄을 넣어 가독성 좋게 작성해 줘.\n"
+                                f"5. 마지막에 '===TAGS===' 아래 태그 30개를 쉼표로 구분해 함께 출력해.\n\n"
                                 f"[보강할 초안]\n{body_clean}"
                             )
                             try:
