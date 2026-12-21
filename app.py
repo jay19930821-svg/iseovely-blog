@@ -522,17 +522,13 @@ def clean_food_korean_spacing(text):
     s = text.replace("\u200b", "").replace("\ufeff", "").replace("\u200c", "").replace("\u200d", "")
     s = s.replace("\u00a0", " ").replace("\t", " ")
     s = re.sub(r"\r\n?", "\n", s)
-    # 한 줄에 붙어 나온 체크리스트/추천 결론 분리
     s = re.sub(r"([^\n])\s*(✔️|✅)", r"\1\n\2", s)
     s = re.sub(r"(추천\?)\s*(추천[!]?)", r"\1\n\2", s)
-    # 문장부호 뒤 누락된 띄어쓰기 보정 (URL·천단위 숫자·소수점 제외)
     s = re.sub(r"([!?])([가-힣A-Za-z])", r"\1 \2", s)
     s = re.sub(r"(?<=[^0-9\s.])\.([가-힣])", r". \1", s)
     s = re.sub(r"(?<!\d),([가-힣A-Za-z])", r", \1", s)
-    # 시간 범위 및 괄호 앞 띄어쓰기 통일
     s = re.sub(r"(\d{1,2}:\d{2})\s*[~-]\s*(\d{1,2}:\d{2})", r"\1 ~ \2", s)
     s = re.sub(r"(\d{1,2}:\d{2})\(", r"\1 (", s)
-    # 의존명사·보조용언 흔한 붙여쓰기 안전 보정
     s = re.sub(
         r"(할|볼|갈|올|줄|될|쓸|알|먹을|즐길|찾을|느낄|누릴|받을|있을|없을|마실|담을|넣을|채울|나눌|고를|머물|들를|보낼|살릴|느껴볼|먹어볼|가볼|해볼|다녀올|마무리할|해결할|방문할|이용할|선택할|기대할|생각할|확인할)수",
         r"\1 수",
@@ -780,7 +776,6 @@ def format_food_sari_spacing(raw_body):
             last_kind = "addr"
             continue
 
-        # 체크리스트·라벨 항목이 문장 중간에서 어색하게 끊겨 내려온 줄만 바로 윗줄에 복원
         if (
             last_kind in ("check", "label")
             and not prose_buf
@@ -801,7 +796,6 @@ def format_food_sari_spacing(raw_body):
                 cleaned_lines[-1] = re.sub(r" {2,}", " ", f"{cleaned_lines[-1]} {stripped}")
                 continue
 
-        # 일반 본문 문장 버퍼에 누적 (어절 중간 줄바꿈 자동 연결)
         prose_buf.append(stripped)
 
     flush_prose()
@@ -1514,7 +1508,7 @@ def extract_blog_text_and_photos(raw_url):
     return page_title, body_res, saved_images_bytes, ai_thumbs
 
 def fetch_restaurant_info_via_gemini(store_name):
-    """탭 3 전용: 1차 카카오맵(panel3) → 2차 웹 검색 스니펫 파싱(할당량 0) → 3차 Gemini 보조 추출"""
+    """탭 3 전용: 1차 카카오맵(panel3) → 2차 웹 검색 스니펫 파싱(할당량 0) → 3차 Gemini 보조 추출 (Pro 제외)"""
     err_logs = []
     fallback_addr = ""
     fallback_tel = "정보 없음"
@@ -1640,14 +1634,23 @@ def fetch_restaurant_info_via_gemini(store_name):
         except Exception:
             continue
 
-    # 3단계: Gemini 보조 추출 (종료된 2.5-flash/2.5-pro 제외, 스니펫이 있으면 일반 추출로 한도 절약)
-    preferred = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.5-pro-preview"]
+    # 3단계: Gemini 보조 추출 (Pro 및 종료된 2.5 모델 제외, Flash/Flash-Lite만 사용)
+    preferred = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
     available_models = []
     try:
         for m in client.models.list():
             m_id = getattr(m, "name", "").replace("models/", "")
             methods = getattr(m, "supported_actions", []) or getattr(m, "supported_generation_methods", [])
-            if m_id and "gemini" in m_id and "2.5-flash" not in m_id and "2.5-pro" not in m_id and "embed" not in m_id and "imagen" not in m_id and "veo" not in m_id:
+            if (
+                m_id
+                and "gemini" in m_id
+                and "pro" not in m_id.lower()
+                and "2.5-flash" not in m_id
+                and "2.5-pro" not in m_id
+                and "embed" not in m_id
+                and "imagen" not in m_id
+                and "veo" not in m_id
+            ):
                 if not methods or "generateContent" in methods:
                     available_models.append(m_id)
     except Exception:
@@ -1714,14 +1717,24 @@ def fetch_restaurant_info_via_gemini(store_name):
     return "", " / ".join(err_logs[:3])
 
 def generate_with_gemini(contents, sys_prompt):
+    """원고 생성 (Pro 및 종료된 2.5 모델 제외, Flash/Flash-Lite만 순환)"""
     err_logs = []
-    preferred = ["gemini-3.5-flash", "gemini-3.5-pro-preview", "gemini-2.5-pro", "gemini-3.5-flash-lite"]
+    preferred = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
     available_models = list(preferred)
     try:
         for m in client.models.list():
             m_id = getattr(m, "name", "").replace("models/", "")
             methods = getattr(m, "supported_actions", []) or getattr(m, "supported_generation_methods", [])
-            if m_id and "gemini" in m_id and "embed" not in m_id and "imagen" not in m_id and "veo" not in m_id:
+            if (
+                m_id
+                and "gemini" in m_id
+                and "pro" not in m_id.lower()
+                and "2.5-flash" not in m_id
+                and "2.5-pro" not in m_id
+                and "embed" not in m_id
+                and "imagen" not in m_id
+                and "veo" not in m_id
+            ):
                 if not methods or "generateContent" in methods:
                     if m_id not in available_models:
                         available_models.append(m_id)
