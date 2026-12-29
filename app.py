@@ -216,8 +216,7 @@ YOUNGTHE_STYLE_SYSTEM_PROMPT = (
     "[📏 분량·줄바꿈·띄어쓰기·이모지·종결어미 규칙]\n"
     "- ★목표 분량 엄수★: 제목 추천 2줄, '===', '[사진 N]', 출처 줄을 제외한 **순수 본문 기준 공백 제외 1,000자 ~ 1,200자**를 반드시 맞춰 작성해! 절대 1,000자 미만으로 짧게 끝내지 마.\n"
     "- 자연스러운 모바일 줄바꿈: 억지 초단문으로 토막 내지 말고, 한 줄 공백 포함 14~22자 내외의 자연스러운 의미 단위(어절)에서 줄바꿈해.\n"
-    "- 문장 절단 빈 줄 금지: 문장이 끝나기 전(연결어미 ~며, ~고, ~면서도 등 뒤)에 빈 줄을 넣지 말고, 반드시 문장이 끝난 뒤에만 빈 줄을 넣어 한 문단을 완성해.\n"
-    "- 표준 띄어쓰기 엄수: 호칭('김지원 님의', '임윤아 님'), 의존명사('첫 번째', '사진 속', '다섯 스타 중', '가늠할 수 없는', '만들 수 있답니다', '따라 하는', '모든 것'), '가을 겨울'은 띄어 쓰고, 패션 복합명사('데일리룩', '하객룩', '모임룩', '데이트룩', '출국패션', '믹스매치', '톤온톤')는 붙여 써.\n"
+    "- 문단 분리(빈 줄): 문장이 끝나기 전(연결어미 ~며, ~고, ~면서도 등 뒤)에는 빈 줄을 넣지 말고, 한 문장(2~3줄)이 끝날 때마다 빈 줄 1줄을 넣어 모바일에서 시원하게 읽히게 해.\n"    "- 표준 띄어쓰기 엄수: 호칭('김지원 님의', '임윤아 님'), 의존명사('첫 번째', '사진 속', '다섯 스타 중', '가늠할 수 없는', '만들 수 있답니다', '따라 하는', '모든 것'), '가을 겨울'은 띄어 쓰고, 패션 복합명사('데일리룩', '하객룩', '모임룩', '데이트룩', '출국패션', '믹스매치', '톤온톤')는 붙여 써.\n"
     "- 인물 높임 차등: 20~40대 배우는 '님' + 해요체, 원로 배우는 '선생님' + 존칭('자아내셨어요', '완성해 주셨답니다')으로 맞춰 써.\n"
     "- 이모지 5종 제한: '💕'(도입·마무리 수미상관 각 1회), '✨'·'🤍'(소제목 교차+본문 포인트), '🥰'(감탄 포인트), '✍️'(마무리 전용 1회) 외 다른 이모지는 쓰지 마.\n"
     "- 종결어미 밸런스: 'ㅎㅎ'는 글 전체 2~3회만('ㅋㅋ' 금지), 느낌표(!) 남발을 줄여 마침표(.), 해요체(~예요/~죠), 이모지 단독 종결을 균형 있게 섞어 써.\n"
@@ -565,14 +564,34 @@ def format_mobile_paragraph_spacing(raw_body):
     return "\n".join(cleaned_lines).strip()
 
 def format_youngthe_spacing(raw_body):
-    """탭 1 영더스타일 전용: 자연스러운 모바일 줄바꿈(22자 내외) + 섹션 간 빈 줄 리듬 유지 + 문장 중간 강제 절단 방지"""
+    """탭 1 영더스타일 전용: 문장 단위 빈 줄 분리 + 어절 줄바꿈(22자 내외) + 문장 중간 절단 방지"""
     text = raw_body.replace("\u200b", "").replace("\ufeff", "")
     text = re.sub(r"\r\n?", "\n", text)
     text = text.replace("**", "")
+    # 'ㅎ ㅎ' / 'ㅋ ㅋ' 붙이기 및 문장부호 앞뒤 공백 정리
+    text = re.sub(r"ㅎ\s+ㅎ", "ㅎㅎ", text)
+    text = re.sub(r"ㅋ\s+ㅋ", "ㅋㅋ", text)
+    text = re.sub(r"\s+([,.!?])", r"\1", text)
+    text = re.sub(r"([!?])([가-힣A-Za-z])", r"\1 \2", text)
+    text = re.sub(r"(?<=[^0-9\s.])\.([가-힣])", r". \1", text)
+
     lines = text.split("\n")
     source_line = ""
     cleaned_lines = []
+    prose_buf = []
     in_title_block = True
+
+    heading_re = re.compile(r"^#\d+\.")
+    sent_split_re = re.compile(
+        r"(?:(?<=[!?])|(?<=[^0-9\s.]\.)|(?<=ㅎㅎ)|(?<=ㅋㅋ)|(?<=[💕✨🤍🥰]))"
+        r"\s+"
+        r"(?!(?:ㅎㅎ|ㅋㅋ|[💕✨🤍🥰]+)(?:\s|$))"
+        r"(?=[가-힣A-Za-z0-9“\"'(])"
+    )
+    sent_end_re = re.compile(r"(?:[.!?~]|ㅎㅎ|ㅋㅋ|[💕✨🤍🥰])[\"'”’)]*$")
+    dangling_end_re = re.compile(
+        r"(?:면서|면서도|하며|하고|이고|으며|어서|아서|여서|되어|해서|같은|있는|없는|좋은|된|한|할|볼|갈|을|를|의|에|와|과|은|는|로|,)$"
+    )
 
     def append_blanks(n):
         while cleaned_lines and cleaned_lines[-1] == "":
@@ -580,27 +599,44 @@ def format_youngthe_spacing(raw_body):
         if cleaned_lines:
             cleaned_lines.extend([""] * n)
 
-    heading_re = re.compile(r"^#\d+\.")
+    def flush_prose():
+        if not prose_buf:
+            return
+        merged = re.sub(r" {2,}", " ", " ".join(prose_buf).strip())
+        prose_buf.clear()
+        if not merged:
+            return
+        sents = [p.strip() for p in sent_split_re.split(merged) if p.strip()]
+        for i, sent in enumerate(sents):
+            if i > 0:
+                cleaned_lines.append("")
+            if visible_len(sent) <= 22:
+                cleaned_lines.append(sent)
+            else:
+                cleaned_lines.extend(smart_mobile_wrap(sent, max_chars=22))
+        cleaned_lines.append("")
 
     for raw_line in lines:
-        stripped = raw_line.strip()
+        stripped = re.sub(r" {2,}", " ", raw_line).strip()
         if stripped.startswith(("출처-", "출처:", "출처 -", "출처 :")):
+            flush_prose()
             val = re.sub(r"^출처\s*[-:]\s*", "", stripped).strip()
             source_line = f"출처-{val}" if val else "출처-이미지표기"
             continue
 
         if stripped == "":
-            if len(cleaned_lines) >= 3 and cleaned_lines[-1] == "" and cleaned_lines[-2] == "" and cleaned_lines[-3] == "":
-                continue
-            if cleaned_lines:
-                cleaned_lines.append("")
+            # 문장 중간에 들어온 빈 줄은 무시하고 이어 붙인 뒤, 문장이 끝났을 때만 문단 분리
+            if prose_buf and not dangling_end_re.search(prose_buf[-1]):
+                flush_prose()
             continue
 
         if stripped.startswith("[제목 추천"):
+            flush_prose()
             cleaned_lines.append(stripped)
             continue
 
         if stripped == "===":
+            flush_prose()
             in_title_block = False
             append_blanks(1)
             cleaned_lines.append("===")
@@ -608,6 +644,7 @@ def format_youngthe_spacing(raw_body):
             continue
 
         if heading_re.match(stripped) or stripped.startswith("✍️"):
+            flush_prose()
             in_title_block = False
             if heading_re.match(stripped):
                 stripped = re.sub(r"\s+-\s+", " – ", stripped)
@@ -617,15 +654,21 @@ def format_youngthe_spacing(raw_body):
             continue
 
         if stripped.startswith("[사진"):
+            flush_prose()
             append_blanks(2)
             cleaned_lines.append(stripped)
             append_blanks(2)
             continue
 
-        if in_title_block or visible_len(stripped) <= 22:
+        if in_title_block:
             cleaned_lines.append(stripped)
-        else:
-            cleaned_lines.extend(smart_mobile_wrap(stripped, max_chars=22))
+            continue
+
+        prose_buf.append(stripped)
+        if sent_end_re.search(stripped) and not re.search(r"\d+\.$", stripped):
+            flush_prose()
+
+    flush_prose()
 
     while cleaned_lines and cleaned_lines[-1] == "":
         cleaned_lines.pop()
