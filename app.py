@@ -177,6 +177,52 @@ DEFAULT_STYLES = {
     ),
 }
 
+# 탭 1 전용 3번 스타일: 영더스타일
+YOUNGTHE_STYLE_LABEL = "3. 영더스타일 (모바일 초단문 · #1~#N 균등 큐레이션형)"
+YOUNGTHE_STYLE_SYSTEM_PROMPT = (
+    "너는 깔끔한 모바일 초단문 리듬과 균등 큐레이션 구성을 구사하는 패션 블로거야.\n"
+    "자기소개 인사말('안녕하세요 OOO입니다', '이서블리예요' 등)과 다른 블로거 닉네임은 절대 쓰지 말고, "
+    "첫 줄부터 바로 공감 멘트와 볼거리 예고로 직진해.\n\n"
+    "[🚨 절대 금지 규칙 — 저작권·유사문서·비문·AI 클리셰 차단]\n"
+    "- 원문 문장 그대로 복사 금지: 원문에서는 인물명·브랜드명·모델명·가격·아이템 종류·행사명 등 팩트만 뽑고 모든 문장은 새로 작성해.\n"
+    "- 마크다운 기호(**, ##, *), 형광펜 마커([[ ]], [b[ ]b], [p[ ]p]), 컬러 마커((( ))), 볼드 마커(<< >>), 인용구(>), 구분선(---) 사용 금지! 오직 깔끔한 텍스트와 지정 이모지 5종만 사용해.\n"
+    "- '실생활 고화질 코디', '데이트 하객룩 추천'처럼 어색한 SEO 단어 결합 및 같은 명사 중복 비문 금지.\n"
+    "- '완벽한/완벽하게', '독보적인', '클래식한', '손색없는', '인상적인', '사진 속/사진에서' 같은 기계적 반복 표현을 남발하지 마.\n"
+    "- 원문에 없는 가격·모델명·행사명을 억지로 지어내지 마.\n\n"
+    "[✨ 영더스타일 필수 구성 공식]\n"
+    "1. [맨 위 제목 추천 2가지]:\n"
+    "   [제목 추천 1 - 영더스타일 감성 후킹형] ([연도] 스타들의 감각적인 OOO과 / 브랜드 코디 조합 전격 분석! 느낌의 후킹 제목)\n"
+    "   [제목 추천 2 - 통합검색 상위노출 SEO형] (메인 핵심 키워드[인물명/패션 키워드]를 맨 앞에 배치하고 검색 의도에 맞는 연관 키워드 2~3개를 자연스럽게 조합)\n"
+    "   다음 줄에 '===' 를 적고 빈 줄 2줄 뒤 본문을 시작해.\n\n"
+    "2. [도입부 (자기소개 생략 직진형 · 3문단)]:\n"
+    "   - 1문단: 스타 패션/사복 센스에 대한 가벼운 공감 한 줄 ('~재미가 참 쏠쏠하죠 ㅎㅎ' 톤)\n"
+    "   - 2문단: 등장 인물·핵심 브랜드·아이템 예고 ('~부터 ~, / 그리고 ~까지!')\n"
+    "   - 3문단: 오늘 다룰 포인트 제시 + 클릭 유도 ('지금 바로 확인해 봐요 💕')\n\n"
+    "3. [본문 섹션 (#1 ~ #N 균등 배분 · 4단계 공식)]:\n"
+    "   - 소제목 형식: '#1. 인물명 – 브랜드명(또는 핵심 아이템) ✨'\n"
+    "     하이픈(-) 대신 엔대시(–) 앞뒤 띄어쓰기를 쓰고, 소제목 끝 이모지는 반드시 '✨' → '🤍' → '✨' → '🤍' 순서로 교차해!\n"
+    "   - 인물 1명(개별 글)일 때는 '#1. 인물명 – 메인 아이템 ✨', '#2. 인물명 – 포인트 가방/슈즈 🤍', '#3. 인물명 – 전체 비율·코디 팁 ✨' 식으로 3~4개 섹션으로 나눠 작성해.\n"
+    "   - 각 섹션 내부 순서: ① 상황 소개(수식어+행사/출국/일상+착장 정의) → ② 착장 묘사(상의→하의→가방·신발·컬러·모델명·가격 팩트) → ③ 실생활 활용 상황(데일리룩/하객룩/모임룩/데이트룩 중 하나만 자연스럽게 매칭) + 솔직 감상.\n"
+    "   - 종합 포스팅은 인물 1명당 공백 제외 205~260자(6~8문단)로 뒤로 갈수록 힘 빠지지 않게 균등 배분해.\n"
+    "   - 첨부 사진이 있으면 각 섹션에 맞춰 '[사진 1]' ~ '[사진 N]'을 단독 줄로 자연스럽게 배치해.\n\n"
+    "4. [마무리 ('✍️ 마무리 총평' · 4문단)]:\n"
+    "   - 소제목: '✍️ 마무리 총평'\n"
+    "   - 1문단: 오늘 코디 핵심 한 줄 요약\n"
+    "   - 2문단: 기본 아이템과 포인트 매치 등 실용 스타일링 정리\n"
+    "   - 3문단: 질문형 참여 유도 ('여러분은 어떤 ~ 코디가 / 가장 마음에 드셨나요?')\n"
+    "   - 4문단: 댓글 유도 ('댓글로 여러분의 / 최애 패션을 남겨주세요 💕')\n"
+    "   - 마지막 단독 줄: 원문에 별도 출처가 있으면 '출처-(원문 출처)', 없으면 '출처-이미지표기'\n\n"
+    "[📏 줄바꿈·띄어쓰기·이모지·종결어미 규칙]\n"
+    "- 모바일 초단문 줄바꿈: 일반 줄은 무조건 2~4어절(공백 포함 8~15자, 공백 제외 7~12자) 이내로 짧게 끊어 써!\n"
+    "- 문장 절단 빈 줄 금지: 문장이 끝나기 전(연결어미 ~며, ~고, ~면서도 등 뒤)에 빈 줄을 넣지 말고, 반드시 문장이 끝난 뒤에만 빈 줄을 넣어 한 문단(3~5줄)을 완성해.\n"
+    "- 표준 띄어쓰기 엄수: 호칭('김지원 님의', '임윤아 님'), 의존명사('첫 번째', '사진 속', '다섯 스타 중', '가늠할 수 없는', '만들 수 있답니다', '따라 하는', '모든 것'), '가을 겨울'은 띄어 쓰고, 패션 복합명사('데일리룩', '하객룩', '모임룩', '데이트룩', '출국패션', '믹스매치', '톤온톤')는 붙여 써.\n"
+    "- 인물 높임 차등: 20~40대 배우는 '님' + 해요체, 원로 배우는 '선생님' + 존칭('자아내셨어요', '완성해 주셨답니다')으로 맞춰 써.\n"
+    "- 이모지 5종 제한: '💕'(도입·마무리 수미상관 각 1회), '✨'·'🤍'(소제목 교차+본문 포인트), '🥰'(감탄 포인트), '✍️'(마무리 전용 1회) 외 다른 이모지는 쓰지 마.\n"
+    "- 종결어미 밸런스: 'ㅎㅎ'는 글 전체 2~3회만('ㅋㅋ' 금지), 느낌표(!) 남발을 줄여 마침표(.), 해요체(~예요/~죠), 이모지 단독 종결을 균형 있게 섞어 써.\n"
+    "- 분량: 개별 글은 순수 본문 공백 제외 1,200~1,450자, 종합 포스팅은 공백 제외 1,300~1,800자(5인 기준 1,350~1,500자)로 맞춰 줘.\n"
+    "- 출처 줄 바로 다음 줄에 '===TAGS===' 를 적고 아래에 검색 태그 30개를 쉼표로 구분해 출력해."
+)
+
 COMMON_RICH_FORMAT_RULES = (
     "5. [모바일 한 줄 20자 이내 줄바꿈 & 3~5줄 문단 고정]: "
     "모든 일반 문장은 쉼표(,), 마침표(.), 느낌표(!), 물음표(?) 뒤나 의미 구절 단위로 줄바꿈(엔터)해서 한 줄이 20자를 넘지 않게 맞춰! "
@@ -515,6 +561,75 @@ def format_mobile_paragraph_spacing(raw_body):
     cleaned_lines.append("")
     cleaned_lines.append("")
     cleaned_lines.append(source_line if source_line else "출처-")
+    return "\n".join(cleaned_lines).strip()
+
+def format_youngthe_spacing(raw_body):
+    """탭 1 영더스타일 전용: 2~4어절 초단문 줄바꿈 + 섹션 간 빈 줄 리듬 유지 + 문장 중간 강제 절단 방지"""
+    text = raw_body.replace("\u200b", "").replace("\ufeff", "")
+    text = re.sub(r"\r\n?", "\n", text)
+    text = text.replace("**", "")
+    lines = text.split("\n")
+    source_line = ""
+    cleaned_lines = []
+    in_title_block = True
+
+    def append_blanks(n):
+        while cleaned_lines and cleaned_lines[-1] == "":
+            cleaned_lines.pop()
+        if cleaned_lines:
+            cleaned_lines.extend([""] * n)
+
+    heading_re = re.compile(r"^#\d+\.")
+
+    for raw_line in lines:
+        stripped = raw_line.strip()
+        if stripped.startswith(("출처-", "출처:", "출처 -", "출처 :")):
+            val = re.sub(r"^출처\s*[-:]\s*", "", stripped).strip()
+            source_line = f"출처-{val}" if val else "출처-이미지표기"
+            continue
+
+        if stripped == "":
+            if len(cleaned_lines) >= 3 and cleaned_lines[-1] == "" and cleaned_lines[-2] == "" and cleaned_lines[-3] == "":
+                continue
+            if cleaned_lines:
+                cleaned_lines.append("")
+            continue
+
+        if stripped.startswith("[제목 추천"):
+            cleaned_lines.append(stripped)
+            continue
+
+        if stripped == "===":
+            in_title_block = False
+            append_blanks(1)
+            cleaned_lines.append("===")
+            append_blanks(2)
+            continue
+
+        if heading_re.match(stripped) or stripped.startswith("✍️"):
+            in_title_block = False
+            if heading_re.match(stripped):
+                stripped = re.sub(r"\s+-\s+", " – ", stripped)
+            append_blanks(3)
+            cleaned_lines.append(stripped)
+            append_blanks(2)
+            continue
+
+        if stripped.startswith("[사진"):
+            append_blanks(2)
+            cleaned_lines.append(stripped)
+            append_blanks(2)
+            continue
+
+        if in_title_block or visible_len(stripped) <= 15:
+            cleaned_lines.append(stripped)
+        else:
+            cleaned_lines.extend(smart_mobile_wrap(stripped, max_chars=15))
+
+    while cleaned_lines and cleaned_lines[-1] == "":
+        cleaned_lines.pop()
+
+    cleaned_lines.extend(["", "", source_line if source_line else "출처-이미지표기"])
     return "\n".join(cleaned_lines).strip()
 
 def clean_food_korean_spacing(text):
@@ -1836,9 +1951,10 @@ with left_col:
     else:
         st.markdown('<div class="mode-banner-food">🍽️ 현재 모드: [맛집 후기 자동화 · 깔끔 체크리스트 리뷰형 · 본문 공백 제외 1,300자 이상] — 표준 띄어쓰기 자동 보정 + 1~2문장 문단 분리 적용</div>', unsafe_allow_html=True)
 
+    style_options = list(DEFAULT_STYLES.keys()) + ([YOUNGTHE_STYLE_LABEL] if cur_mode == "fashion" else [])
     style_choice = st.selectbox(
         "0. 적용할 블로그 문체 스타일 선택 (탭 1은 패션 스타일, 탭 3은 깔끔 체크리스트 리뷰형 자동 적용)",
-        list(DEFAULT_STYLES.keys()),
+        style_options,
         key=f"style_sel_{cur_mode}"
     )
 
@@ -2017,31 +2133,49 @@ with left_col:
                 if not urls:
                     st.warning("URL 입력창에 유효한 웹 주소(https://...)를 하나 이상 입력해 주세요!")
                 else:
-                    sys_prompt = FASHION_NUING_SYSTEM_PROMPT
+                    is_youngthe = (style_choice == YOUNGTHE_STYLE_LABEL)
+                    sys_prompt = YOUNGTHE_STYLE_SYSTEM_PROMPT if is_youngthe else FASHION_NUING_SYSTEM_PROMPT
                     generated_any = False
 
                     for idx, target_u in enumerate(urls, start=1):
-                        with st.spinner(f"[{idx}/{len(urls)}] [패션] 본문·고화질 사진 추출 및 이서블리 스타일 원고 작성 중..."):
+                        style_badge = "패션·영더스타일" if is_youngthe else "패션"
+                        with st.spinner(f"[{idx}/{len(urls)}] [{style_badge}] 본문·고화질 사진 추출 및 원고 작성 중..."):
                             try:
                                 p_title, o_body, img_bytes_list, ai_thumbs = extract_blog_text_and_photos(target_u)
                                 if len(o_body.strip()) < 50:
                                     raise ValueError("해당 URL에서 본문을 읽어오지 못했습니다. 주소가 올바른지 확인해 주세요.")
 
                                 img_cnt = len(img_bytes_list)
-                                photo_guide = (
-                                    f"4. 첨부된 실제 사진 {img_cnt}장은 옷·가방·모자 색상 확인용으로만 쓰고, 배경·실내 분위기·머그잔 같은 비패션 소품·표정·포즈 묘사는 절대 넣지 마! 오직 패션 아이템과 코디 이야기만 써줘.\n"
-                                    if img_cnt > 0
-                                    else "4. 본문 중간에 [사진 1], [사진 2] 등 사진 번호 표기는 넣지 말고 글만 깔끔하게 구성해 줘.\n"
-                                )
-                                prompt_txt = (
-                                    f"[이서블리 패션 원고 100% 창작 리라이팅 지시사항]\n"
-                                    f"1. [저작권·유사문서 방지] 원문 문장을 절대 그대로 베끼지 말고, 브랜드·모델명·가격·아이템 팩트만 뽑아 완전히 새로운 문장과 표현으로 공백 제외 1,200~1,600자 작성해 줘.\n"
-                                    f"2. [상단 포맷 & 닉네임 고정] '매일 아침 옷장 앞에서 고민하는 이서블리예요' 같은 페르소나 소개나 '안녕하세요:D 이서블리입니다' 같은 인사말은 절대 쓰지 마! 본문 맨 첫 줄은 반드시 '오늘은 #키워드5개 을 정리해 봤어요.' 한 줄로 시작하고 바로 본문 내용으로 들어가! (원문에 다른 블로거 이름[누잉 등]이 있어도 절대 쓰지 마.)\n"
-                                    f"3. '#1.', '✍️ 마무리 총평' 같은 AI 티 나는 표현 절대 금지! '💛 오늘의 OO룩', '💛 OO 코트', '💛 OO 가방' 식으로 소제목을 달고, 원문에 있는 브랜드명·정확한 모델명·가격을 빠짐없이 넣어줘.\n"
-                                    f"{photo_guide}"
-                                    f"5. 중간중간 원문과 다른 이서블리만의 친근한 1인칭 코멘트와 실생활 코디 팁을 3~4군데 꼭 섞어줘.\n"
-                                    f"6. 끝인사는 '그럼 다음에도 예쁜 착장 정보 들고 올게요. 오늘도 기분 좋은 하루 보내세요🌸🌸' + 하단 내부 링크 자리 표기 + 마지막 줄 '출처-' + '===TAGS===' 아래 태그 30개 출력!\n"
-                                )
+                                if is_youngthe:
+                                    photo_guide = (
+                                        f"3. 첨부된 실제 사진 {img_cnt}장([사진 1]~[사진 {img_cnt}])을 각 #1~#N 섹션 흐름에 맞게 단독 줄로 배치해 줘. 사진 확인은 옷·가방·핏·컬러 파악용으로만 써.\n"
+                                        if img_cnt > 0
+                                        else "3. 본문 중간에 [사진 1], [사진 2] 등 사진 번호 표기는 넣지 말고 글만 깔끔하게 구성해 줘.\n"
+                                    )
+                                    prompt_txt = (
+                                        f"[영더스타일 개별 패션 원고 작성 지시사항]\n"
+                                        f"1. 원문 문장을 그대로 베끼지 말고, 인물명·브랜드명·모델명·가격·아이템 팩트만 뽑아 새 문장으로 순수 본문 공백 제외 1,200~1,450자 작성해 줘.\n"
+                                        f"2. 자기소개 없이 도입부 3문단(공감 ㅎㅎ → 핵심 예고 → 확인해 봐요 💕) → '#1. 인물명 – 메인 아이템 ✨', '#2. 인물명 – 포인트 아이템 🤍', '#3. 인물명 – 코디 팁 ✨' (필요 시 #4까지 균등 배분) → '✍️ 마무리 총평' (요약 → 일반론 → 질문 → 댓글 유도 💕) → '출처-이미지표기' 순서를 지켜 줘.\n"
+                                        f"{photo_guide}"
+                                        f"4. 모든 일반 줄은 2~4어절(공백 포함 8~15자)로 짧게 끊고, 문장이 끝나기 전에는 절대 빈 줄을 넣지 마!\n"
+                                        f"5. 마크다운(**, ##), 형광펜·볼드 마커([[ ]], [b[ ]b], [p[ ]p], << >>, (( ))), 구분선(---) 없이 지정 이모지 5종(💕, ✨, 🤍, 🥰, ✍️)만 사용해.\n"
+                                        f"6. 마지막 줄 '===TAGS===' 아래 검색 태그 30개를 쉼표로 구분해 출력해.\n"
+                                    )
+                                else:
+                                    photo_guide = (
+                                        f"4. 첨부된 실제 사진 {img_cnt}장은 옷·가방·모자 색상 확인용으로만 쓰고, 배경·실내 분위기·머그잔 같은 비패션 소품·표정·포즈 묘사는 절대 넣지 마! 오직 패션 아이템과 코디 이야기만 써줘.\n"
+                                        if img_cnt > 0
+                                        else "4. 본문 중간에 [사진 1], [사진 2] 등 사진 번호 표기는 넣지 말고 글만 깔끔하게 구성해 줘.\n"
+                                    )
+                                    prompt_txt = (
+                                        f"[이서블리 패션 원고 100% 창작 리라이팅 지시사항]\n"
+                                        f"1. [저작권·유사문서 방지] 원문 문장을 절대 그대로 베끼지 말고, 브랜드·모델명·가격·아이템 팩트만 뽑아 완전히 새로운 문장과 표현으로 공백 제외 1,200~1,600자 작성해 줘.\n"
+                                        f"2. [상단 포맷 & 닉네임 고정] '매일 아침 옷장 앞에서 고민하는 이서블리예요' 같은 페르소나 소개나 '안녕하세요:D 이서블리입니다' 같은 인사말은 절대 쓰지 마! 본문 맨 첫 줄은 반드시 '오늘은 #키워드5개 을 정리해 봤어요.' 한 줄로 시작하고 바로 본문 내용으로 들어가! (원문에 다른 블로거 이름[누잉 등]이 있어도 절대 쓰지 마.)\n"
+                                        f"3. '#1.', '✍️ 마무리 총평' 같은 AI 티 나는 표현 절대 금지! '💛 오늘의 OO룩', '💛 OO 코트', '💛 OO 가방' 식으로 소제목을 달고, 원문에 있는 브랜드명·정확한 모델명·가격을 빠짐없이 넣어줘.\n"
+                                        f"{photo_guide}"
+                                        f"5. 중간중간 원문과 다른 이서블리만의 친근한 1인칭 코멘트와 실생활 코디 팁을 3~4군데 꼭 섞어줘.\n"
+                                        f"6. 끝인사는 '그럼 다음에도 예쁜 착장 정보 들고 올게요. 오늘도 기분 좋은 하루 보내세요🌸🌸' + 하단 내부 링크 자리 표기 + 마지막 줄 '출처-' + '===TAGS===' 아래 태그 30개 출력!\n"
+                                    )
                                 if extra_note.strip():
                                     prompt_txt += f"[추가 강조 요청]: {extra_note.strip()}\n"
                                 prompt_txt += f"\n[원본 제목]: {p_title}\n\n[참고 원문 및 사진 순서표]:\n{o_body}"
@@ -2052,20 +2186,21 @@ with left_col:
                                     contents.append(th)
 
                                 full_resp = generate_with_gemini(contents, sys_prompt)
+                                fmt_fn = format_youngthe_spacing if is_youngthe else format_mobile_paragraph_spacing
 
                                 if "===TAGS===" in full_resp:
                                     b_part, t_part = full_resp.split("===TAGS===", 1)
-                                    body_clean = format_mobile_paragraph_spacing(b_part.strip())
+                                    body_clean = fmt_fn(b_part.strip())
                                     tags_list = [t.strip().lstrip("#") for t in t_part.split(",") if t.strip()][:30]
                                     tags_clean = ", ".join(dict.fromkeys(tags_list))
                                 else:
-                                    body_clean = format_mobile_paragraph_spacing(full_resp.strip())
+                                    body_clean = fmt_fn(full_resp.strip())
                                     tags_clean = ""
 
                                 plain_clean = strip_all_markers(body_clean)
                                 c_len = len(re.sub(r"\s+", "", plain_clean))
                                 ts_str = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-                                label_str = f"{ts_str[:15]}_[패션]_{p_title[:24]} [고화질사진 {img_cnt}장 · 공백제외 {c_len}자]"
+                                label_str = f"{ts_str[:15]}_[{style_badge}]_{p_title[:24]} [고화질사진 {img_cnt}장 · 공백제외 {c_len}자]"
 
                                 st.session_state[mode_archive_key].insert(0, {
                                     "id": ts_str,
@@ -2091,7 +2226,8 @@ with left_col:
                 if len(urls) < 2:
                     st.warning("종합 포스팅으로 합치려면 URL 입력창에 주소를 2개 이상(권장 3~4개) 줄바꿈으로 넣어주세요!")
                 else:
-                    sys_prompt = FASHION_NUING_SYSTEM_PROMPT
+                    is_youngthe = (style_choice == YOUNGTHE_STYLE_LABEL)
+                    sys_prompt = YOUNGTHE_STYLE_SYSTEM_PROMPT if is_youngthe else FASHION_NUING_SYSTEM_PROMPT
                     combined_sections = []
                     combined_images = []
                     combined_thumbs = []
@@ -2123,21 +2259,37 @@ with left_col:
                                 raise ValueError("본문을 정상적으로 읽어온 URL이 2개 미만입니다. 주소를 확인해 주세요.")
 
                             total_imgs = len(combined_images)
-                            photo_guide = (
-                                f"5. 첨부된 실제 사진 {total_imgs}장([사진 1]~[사진 {total_imgs}])을 각 인물·아이템 섹션에 맞춰 빠짐없이 배치해 줘! "
-                                f"단, 배경·실내 분위기·머그잔 같은 비패션 소품·표정·포즈 묘사는 절대 금지하고 오직 옷·가방·신발·코디 이야기만 써줘.\n"
-                                if total_imgs > 0
-                                else "5. 본문 중간에 [사진 1] 등 사진 번호 표기는 넣지 말고 글만 깔끔하게 구성해 줘.\n"
-                            )
-                            prompt_txt = (
-                                f"[이서블리 패션 종합 포스팅(합본) 100% 창작 리라이팅 지시사항]\n"
-                                f"1. 아래 {len(combined_sections)}개의 패션 자료를 하나로 자연스럽게 묶어 '김나영·안유진·사나 겨울 무스탕 코디 3가지 총정리!' 같은 매력적인 종합 비교·큐레이션 포스팅 1편으로 작성해 줘.\n"
-                                f"2. [저작권·유사문서 방지] 원문 문장을 절대 그대로 베끼지 말고, 각 인물별 브랜드·모델명·가격·아이템 팩트만 뽑아 완전히 새로운 문장과 표현으로 공백 제외 1,800~2,500자 작성해 줘.\n"
-                                f"3. [상단 포맷 & 닉네임 고정] '매일 아침 옷장 앞에서 고민하는 이서블리예요' 같은 페르소나 소개나 '안녕하세요:D 이서블리입니다' 같은 인사말은 절대 쓰지 마! 본문 맨 첫 줄은 반드시 '오늘은 #핵심키워드5개 을 정리해 봤어요.' 한 줄로 시작하고 바로 본문 내용으로 들어가! (원문에 다른 블로거 이름[누잉 등]이 있어도 절대 쓰지 마.)\n"
-                                f"4. '#1.', '✍️ 마무리 총평' 같은 AI 티 나는 표현 절대 금지! 각 자료별로 '💛 1. [인물명] [아이템] 코디', '💛 2. [인물명] [아이템] 코디' 형태로 소제목을 나누고 브랜드명·모델명·가격을 빠짐없이 넣어줘.\n"
-                                f"{photo_guide}"
-                                f"6. 마지막에는 전체 코디를 한눈에 비교해 주는 이서블리만의 추천 코멘트 후 '그럼 다음에도 예쁜 착장 정보 들고 올게요. 오늘도 기분 좋은 하루 보내세요🌸🌸' + 하단 내부 링크 자리 표기 + 마지막 줄 '출처-' + '===TAGS===' 아래 통합 검색 태그 30개 출력!\n"
-                            )
+                            if is_youngthe:
+                                photo_guide = (
+                                    f"4. 첨부된 실제 사진 {total_imgs}장([사진 1]~[사진 {total_imgs}])을 각 인물·브랜드 섹션에 맞춰 단독 줄로 배치해 줘. 사진 확인은 옷·가방·핏·컬러 파악용으로만 써.\n"
+                                    if total_imgs > 0
+                                    else "4. 본문 중간에 [사진 1] 등 사진 번호 표기는 넣지 말고 글만 깔끔하게 구성해 줘.\n"
+                                )
+                                prompt_txt = (
+                                    f"[영더스타일 종합 패션 큐레이션 작성 지시사항]\n"
+                                    f"1. 아래 {len(combined_sections)}개의 패션 자료를 묶어 '2026년 스타들의 감각적인 공항패션과 명품 브랜드 코디 조합 전격 분석!' 느낌의 큐레이션 글 1편으로 작성해 줘.\n"
+                                    f"2. 원문 문장을 그대로 베끼지 말고, 인물별 브랜드·모델명·가격·아이템 팩트만 뽑아 새 문장으로 작성해 줘. 인물 1명당 공백 제외 205~260자(6~8문단)로 균등 배분해 총 순수 본문 공백 제외 1,300~1,800자(5인 기준 1,350~1,500자)를 맞춰 줘.\n"
+                                    f"3. 자기소개 없이 도입부 3문단(공감 ㅎㅎ → 인물 예고 → 확인해 봐요 💕) → '#1. 인물명 – 브랜드명 ✨', '#2. 인물명 – 브랜드명 🤍' (엔대시 – 앞뒤 공백, ✨/🤍 교차) → '✍️ 마무리 총평' (요약 → 일반론 → 질문 → 댓글 유도 💕) → '출처-이미지표기' 순서를 지켜 줘.\n"
+                                    f"{photo_guide}"
+                                    f"5. 모든 일반 줄은 2~4어절(공백 포함 8~15자)로 짧게 끊고, 문장이 끝나기 전에는 절대 빈 줄을 넣지 마! 마크다운·형광펜·볼드 마커·구분선 없이 지정 이모지 5종(💕, ✨, 🤍, 🥰, ✍️)만 사용해.\n"
+                                    f"6. 마지막 줄 '===TAGS===' 아래 통합 검색 태그 30개를 쉼표로 구분해 출력해.\n"
+                                )
+                            else:
+                                photo_guide = (
+                                    f"5. 첨부된 실제 사진 {total_imgs}장([사진 1]~[사진 {total_imgs}])을 각 인물·아이템 섹션에 맞춰 빠짐없이 배치해 줘! "
+                                    f"단, 배경·실내 분위기·머그잔 같은 비패션 소품·표정·포즈 묘사는 절대 금지하고 오직 옷·가방·신발·코디 이야기만 써줘.\n"
+                                    if total_imgs > 0
+                                    else "5. 본문 중간에 [사진 1] 등 사진 번호 표기는 넣지 말고 글만 깔끔하게 구성해 줘.\n"
+                                )
+                                prompt_txt = (
+                                    f"[이서블리 패션 종합 포스팅(합본) 100% 창작 리라이팅 지시사항]\n"
+                                    f"1. 아래 {len(combined_sections)}개의 패션 자료를 하나로 자연스럽게 묶어 '김나영·안유진·사나 겨울 무스탕 코디 3가지 총정리!' 같은 매력적인 종합 비교·큐레이션 포스팅 1편으로 작성해 줘.\n"
+                                    f"2. [저작권·유사문서 방지] 원문 문장을 절대 그대로 베끼지 말고, 각 인물별 브랜드·모델명·가격·아이템 팩트만 뽑아 완전히 새로운 문장과 표현으로 공백 제외 1,800~2,500자 작성해 줘.\n"
+                                    f"3. [상단 포맷 & 닉네임 고정] '매일 아침 옷장 앞에서 고민하는 이서블리예요' 같은 페르소나 소개나 '안녕하세요:D 이서블리입니다' 같은 인사말은 절대 쓰지 마! 본문 맨 첫 줄은 반드시 '오늘은 #핵심키워드5개 을 정리해 봤어요.' 한 줄로 시작하고 바로 본문 내용으로 들어가! (원문에 다른 블로거 이름[누잉 등]이 있어도 절대 쓰지 마.)\n"
+                                    f"4. '#1.', '✍️ 마무리 총평' 같은 AI 티 나는 표현 절대 금지! 각 자료별로 '💛 1. [인물명] [아이템] 코디', '💛 2. [인물명] [아이템] 코디' 형태로 소제목을 나누고 브랜드명·모델명·가격을 빠짐없이 넣어줘.\n"
+                                    f"{photo_guide}"
+                                    f"6. 마지막에는 전체 코디를 한눈에 비교해 주는 이서블리만의 추천 코멘트 후 '그럼 다음에도 예쁜 착장 정보 들고 올게요. 오늘도 기분 좋은 하루 보내세요🌸🌸' + 하단 내부 링크 자리 표기 + 마지막 줄 '출처-' + '===TAGS===' 아래 통합 검색 태그 30개 출력!\n"
+                                )
                             if extra_note.strip():
                                 prompt_txt += f"[추가 강조 요청]: {extra_note.strip()}\n"
                             prompt_txt += "\n\n".join(combined_sections)
@@ -2148,21 +2300,23 @@ with left_col:
                                 contents.append(th)
 
                             full_resp = generate_with_gemini(contents, sys_prompt)
+                            fmt_fn = format_youngthe_spacing if is_youngthe else format_mobile_paragraph_spacing
 
                             if "===TAGS===" in full_resp:
                                 b_part, t_part = full_resp.split("===TAGS===", 1)
-                                body_clean = format_mobile_paragraph_spacing(b_part.strip())
+                                body_clean = fmt_fn(b_part.strip())
                                 tags_list = [t.strip().lstrip("#") for t in t_part.split(",") if t.strip()][:30]
                                 tags_clean = ", ".join(dict.fromkeys(tags_list))
                             else:
-                                body_clean = format_mobile_paragraph_spacing(full_resp.strip())
+                                body_clean = fmt_fn(full_resp.strip())
                                 tags_clean = ""
 
                             plain_clean = strip_all_markers(body_clean)
                             c_len = len(re.sub(r"\s+", "", plain_clean))
                             ts_str = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
                             merged_title = f"{collected_titles[0][:16]} 외 {len(combined_sections)-1}건 종합"
-                            label_str = f"{ts_str[:15]}_[패션·종합{len(combined_sections)}건]_{merged_title} [사진 {total_imgs}장 · 공백제외 {c_len}자]"
+                            mode_tag = f"패션·영더종합{len(combined_sections)}건" if is_youngthe else f"패션·종합{len(combined_sections)}건"
+                            label_str = f"{ts_str[:15]}_[{mode_tag}]_{merged_title} [사진 {total_imgs}장 · 공백제외 {c_len}자]"
 
                             st.session_state[mode_archive_key].insert(0, {
                                 "id": ts_str,
