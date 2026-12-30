@@ -1474,13 +1474,33 @@ def extract_blog_text_and_photos(raw_url):
     url = normalize_target_url(raw_url)
     final_url, page_html = fetch_html_smart(url)
 
-    bad_words = [
-        "logo", "icon", "banner", "btn", "ad", "sprite", "1x1", "avatar",
-        "profile", "blank", "emoticon", "sticker", "map", "static.naver",
-        "blogpfthumb", "ogq", "gfmarket", "storep", "transparent",
-        "journalist", "reporter", "sns_", "copyright", "qr", "btn_", "svg",
-        "se-sticker", "link_thumb", "oglink"
+    always_bad_words = [
+        "blogpfthumb", "storep", "gfmarket", "ogq", "static.naver",
+        "emoticon", "sticker", "se-sticker", "link_thumb", "oglink",
+        "blank", "transparent", "1x1", "static.map", "map.naver",
     ]
+    strict_bad_re = re.compile(
+        r"(?:^|[/_.-])(?:logo|icon|banner|btn|ad|ads|sprite|avatar|profile|journalist|reporter|sns|copyright|qr)(?:[/_.-]|$)"
+    )
+    naver_photo_hosts = (
+        "postfiles.pstatic.net",
+        "blogfiles.pstatic.net",
+        "mblogthumb-phinf.pstatic.net",
+        "dthumb-phinf.pstatic.net",
+        "blogthumb.pstatic.net",
+    )
+
+    def is_bad_img_url(img_url):
+        low = img_url.lower()
+        parsed_p = urllib.parse.urlparse(low)
+        if any(w in low for w in always_bad_words):
+            return True
+        if parsed_p.path.endswith(".svg") or "/svg/" in parsed_p.path:
+            return True
+        # 네이버 블로그 본문 이미지 호스트는 경로·파일명 안의 'ad', 'qr', 'map' 등 오탐지 방지
+        if any(h in parsed_p.netloc for h in naver_photo_hosts):
+            return False
+        return bool(strict_bad_re.search(parsed_p.path))
     saved_images_bytes = []
     ai_thumbs = []
     url_to_photo_tag = {}
@@ -1518,16 +1538,21 @@ def extract_blog_text_and_photos(raw_url):
         return None
 
     def download_and_save_single_img(raw_img_url):
-        u_clean = html.unescape(raw_img_url).strip().rstrip("\\").rstrip("'").rstrip('"')
+        u_clean = html.unescape(raw_img_url).strip().rstrip("\\").rstrip("'").rstrip('"').rstrip(")").rstrip(";")
         if u_clean.startswith("//"):
             u_clean = "https:" + u_clean
         elif u_clean.startswith("/"):
             u_clean = urllib.parse.urljoin(final_url, u_clean)
-        if not u_clean.startswith("http") or any(b in u_clean.lower() for b in bad_words):
+        if not u_clean.startswith("http") or is_bad_img_url(u_clean):
             return None
 
-        path_only = urllib.parse.urlparse(u_clean).path
-        base_key = path_only if ("pstatic.net" in u_clean or "nateimg.co.kr" in u_clean) else u_clean.split("?")[0]
+        parsed_u = urllib.parse.urlparse(u_clean)
+        if ("src=" in parsed_u.query.lower()) or ("dthumb" in parsed_u.netloc.lower()):
+            base_key = f"{parsed_u.netloc}{parsed_u.path}?{parsed_u.query}"
+        elif ("pstatic.net" in u_clean or "nateimg.co.kr" in u_clean) and len(parsed_u.path) > 5:
+            base_key = parsed_u.path
+        else:
+            base_key = u_clean.split("?")[0]
         if base_key in url_to_photo_tag:
             return url_to_photo_tag[base_key]
         if base_key in tried_urls or len(saved_images_bytes) >= 15:
@@ -1610,9 +1635,15 @@ def extract_blog_text_and_photos(raw_url):
                 except Exception:
                     pass
             if not candidate_src:
-                src_m = re.search(r'(?:data-lazy-src|data-original|data-src|src)=["\']((?:https?:)?//[^"\']+|/[^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']', tag_str, re.IGNORECASE)
-                if src_m:
-                    candidate_src = src_m.group(1)
+                for attr in ("data-lazy-src", "data-original", "data-src", "src"):
+                    src_m = re.search(
+                        rf'(?<![a-zA-Z0-9-]){attr}=["\']((?:https?:)?//[^"\']+|/[^"\']+\.(?:jpg|jpeg|png|webp)[^"\']*)["\']',
+                        tag_str,
+                        re.IGNORECASE,
+                    )
+                    if src_m and not is_bad_img_url(src_m.group(1)):
+                        candidate_src = src_m.group(1)
+                        break
             if not candidate_src:
                 return "\n"
             marker = download_and_save_single_img(candidate_src)
@@ -1623,7 +1654,7 @@ def extract_blog_text_and_photos(raw_url):
         if len(saved_images_bytes) < 15:
             scan_target = html.unescape(body_html if se_start else page_html)
             raw_cdn_imgs = re.findall(
-                r'(?:https?:)?//(?:postfiles|blogfiles|mblogthumb-phinf|ssl|imgnews)\.pstatic\.net/[^"\'\s<>\\]+|(?:https?:)?//[^"\'\s<>\\]*nateimg\.co\.kr/[^"\'\s<>\\]+',
+                r'(?:https?:)?//(?:postfiles|blogfiles|mblogthumb-phinf|dthumb-phinf|blogthumb|ssl|imgnews)\.pstatic\.net/[^"\'\s<>\\]+|(?:https?:)?//[^"\'\s<>\\]*nateimg\.co\.kr/[^"\'\s<>\\]+',
                 scan_target,
                 re.IGNORECASE,
             )
@@ -1917,7 +1948,7 @@ def generate_with_gemini(contents, sys_prompt):
     for item in contents:
         if isinstance(item, str):
             trimmed_contents.append(item)
-        elif img_added < 6:
+        elif img_added < 15:
             trimmed_contents.append(item)
             img_added += 1
 
